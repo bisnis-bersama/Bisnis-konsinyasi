@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn(){ return request.auth != null; }
+    function me(){ return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isSuper(){ return signedIn() && me().role == 'superadmin'; }
+    function isAdmin(){ return signedIn() && me().role == 'admin' && me().status != 'disabled'; }
+    function isOwner(){ return signedIn() && me().role == 'owner' && me().status != 'disabled'; }
+    function ownerAdminId(){ return isAdmin() ? request.auth.uid : me().adminId; }
+    function activeAdmin(){
+      return isAdmin() && me().activeUntil is timestamp && me().activeUntil > request.time;
+    }
+    function activeOwner(){
+      return isOwner() && exists(/databases/$(database)/documents/users/$(me().adminId))
+        && get(/databases/$(database)/documents/users/$(me().adminId)).data.activeUntil is timestamp
+        && get(/databases/$(database)/documents/users/$(me().adminId)).data.activeUntil > request.time;
+    }
+    function tenantActive(){ return isSuper() || activeAdmin() || activeOwner(); }
+    function sameTenant(data){ return isSuper() || (tenantActive() && data.adminId == ownerAdminId()); }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isSuper() || (isAdmin() && resource.data.adminId == request.auth.uid));
+      allow create: if signedIn() && (
+        (request.auth.uid == uid && request.resource.data.role == 'admin'
+          && request.resource.data.adminId == uid && request.resource.data.trialUsed == true
+          && request.resource.data.activeUntil is timestamp)
+        || (isAdmin() && activeAdmin() && request.resource.data.role == 'owner'
+          && request.resource.data.adminId == request.auth.uid)
+        || isSuper()
+      );
+      allow update: if isSuper() || (isAdmin() && activeAdmin() && resource.data.role == 'owner'
+        && resource.data.adminId == request.auth.uid
+        && request.resource.data.adminId == resource.data.adminId
+        && request.resource.data.role == resource.data.role);
+      allow delete: if isSuper();
+    }
+
+    match /products/{id} {
+      allow read: if signedIn() && sameTenant(resource.data);
+      allow create: if tenantActive() && sameTenant(request.resource.data);
+      allow update: if tenantActive() && sameTenant(resource.data)
+        && request.resource.data.adminId == resource.data.adminId;
+      allow delete: if isSuper() || (activeAdmin() && resource.data.adminId == request.auth.uid);
+    }
+    match /activity/{id} {
+      allow read: if signedIn() && sameTenant(resource.data);
+      allow create: if tenantActive() && sameTenant(request.resource.data)
+        && request.resource.data.byUid == request.auth.uid;
+      allow update, delete: if isSuper();
+    }
+    match /withdrawals/{id} {
+      allow read: if signedIn() && sameTenant(resource.data);
+      allow create: if tenantActive() && sameTenant(request.resource.data);
+      allow update: if tenantActive() && sameTenant(resource.data)
+        && request.resource.data.adminId == resource.data.adminId;
+      allow delete: if isSuper();
+    }
+
+    match /licenseTokens/{id} {
+      allow read: if isSuper() || (signedIn() && resource.data.adminId == request.auth.uid);
+      allow create, delete: if isSuper();
+      allow update: if isSuper() || (isAdmin() && activeAdmin()
+        && resource.data.adminId == request.auth.uid && resource.data.status == 'allocated'
+        && request.resource.data.status == 'used'
+        && request.resource.data.adminId == resource.data.adminId);
+    }
+    match /tokenPurchases/{id} {
+      allow read: if isSuper() || (signedIn() && resource.data.adminId == request.auth.uid);
+      allow create: if isAdmin() && request.resource.data.adminId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.price in [30000,50000,100000]
+        && request.resource.data.months in [3,6,12];
+      allow update: if isSuper();
+      allow delete: if isSuper();
+    }
+    match /depositRequests/{id} {
+      allow read: if isSuper() || (signedIn() && resource.data.adminId == request.auth.uid);
+      allow create: if isAdmin() && request.resource.data.adminId == request.auth.uid
+        && request.resource.data.status == 'pending' && request.resource.data.amount >= 10000;
+      allow update: if isSuper();
+      allow delete: if isSuper();
+    }
+    match /superAdminLedger/{id} {
+      allow read: if isSuper();
+      allow write: if isSuper();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
