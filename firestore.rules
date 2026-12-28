@@ -34,7 +34,18 @@ service cloud.firestore {
       allow create: if (signedIn() && request.auth.uid == uid && request.resource.data.role == 'admin' && request.resource.data.adminId == uid && request.resource.data.trialUsed == true && request.resource.data.activeUntil is timestamp)
         || (adminActive() && request.resource.data.role == 'owner' && request.resource.data.adminId == request.auth.uid)
         || isSuper();
-      allow update: if isSuper() || (adminActive() && resource.data.role == 'owner' && resource.data.adminId == request.auth.uid && request.resource.data.adminId == resource.data.adminId && request.resource.data.role == 'owner');
+      allow update: if isSuper()
+        || (adminActive() && resource.data.role == 'owner' && resource.data.adminId == request.auth.uid && request.resource.data.adminId == resource.data.adminId && request.resource.data.role == 'owner')
+        || (signedIn() && request.auth.uid == uid
+          && resource.data.role == 'admin'
+          && request.resource.data.role == 'admin'
+          && request.resource.data.adminId == resource.data.adminId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activeUntil', 'licenseStatus', 'lastTokenId', 'lastTokenUsedAt'])
+          && request.resource.data.activeUntil is timestamp
+          && request.resource.data.lastTokenId is string
+          && getAfter(/databases/$(database)/documents/licenseTokens/$(request.resource.data.lastTokenId)).data.status == 'used'
+          && getAfter(/databases/$(database)/documents/licenseTokens/$(request.resource.data.lastTokenId)).data.adminId == request.auth.uid
+          && getAfter(/databases/$(database)/documents/licenseTokens/$(request.resource.data.lastTokenId)).data.usedBy == request.auth.uid);
       allow delete: if isSuper();
     }
 
@@ -67,11 +78,12 @@ service cloud.firestore {
     match /licenseTokens/{id} {
       allow get, list: if isSuper() || (signedIn() && resource.data.adminId == request.auth.uid);
       allow create, delete: if isSuper();
-      allow update: if isSuper() || (adminActive()
+      allow update: if isSuper() || (isAdmin()
         && resource.data.adminId == request.auth.uid
         && resource.data.status == 'allocated'
         && request.resource.data.status == 'used'
-        && request.resource.data.adminId == resource.data.adminId);
+        && request.resource.data.adminId == resource.data.adminId
+        && request.resource.data.usedBy == request.auth.uid);
     }
 
     match /tokenPurchases/{id} {
