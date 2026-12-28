@@ -87,7 +87,17 @@ document.getElementById('requests').addEventListener('click',async e=>{
       if (!window.Tesseract || typeof window.Tesseract.recognize !== 'function') {
         throw new Error('API OCR recognize tidak tersedia setelah pustaka dimuat.');
       }
-      const result = await window.Tesseract.recognize(file, 'eng');
+      // Ubah File menjadi Data URL agar worker OCR dapat membacanya konsisten di browser HP.
+       const dataUrl = await new Promise((resolve, reject) => {
+         const reader = new FileReader();
+         reader.onload = () => resolve(reader.result);
+         reader.onerror = () => reject(new Error('Gambar tidak dapat dibaca oleh browser. Pilih ulang file atau gunakan JPG/PNG lain.'));
+         reader.readAsDataURL(file);
+       });
+       if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+         throw new Error('Format gambar tidak valid. Gunakan JPG atau PNG.');
+       }
+       const result = await window.Tesseract.recognize(dataUrl, 'eng');
       const text=(result.data.text||'').trim().slice(0,5000);
       if(text.length<5)throw new Error('Tulisan pada bukti tidak terbaca. Coba foto yang lebih jelas.');
       await updateDoc(doc(db,'withdrawals',id),{transferProofRead:true,transferProofOcr:text,transferProofReadAt:serverTimestamp(),transferProofBy:currentUser.uid,transferProofAttached:true});
