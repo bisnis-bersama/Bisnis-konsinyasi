@@ -73,8 +73,17 @@ document.getElementById('requests').addEventListener('click',async e=>{
     if(!file.type.startsWith('image/'))return alert('File harus berupa gambar.');
     ocrBtn.disabled=true;ocrBtn.textContent='Membaca bukti…';
     try{
-      const { recognize }=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');
-      const result=await recognize(file,'eng');
+      const Tesseract = await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');
+      if (typeof Tesseract.createWorker !== 'function') {
+        throw new Error('Pustaka OCR tidak termuat dengan benar. Muat ulang halaman atau coba jaringan lain.');
+      }
+      const worker = await Tesseract.createWorker('eng');
+      let result;
+      try {
+        result = await worker.recognize(file);
+      } finally {
+        await worker.terminate();
+      }
       const text=(result.data.text||'').trim().slice(0,5000);
       if(text.length<5)throw new Error('Tulisan pada bukti tidak terbaca. Coba foto yang lebih jelas.');
       await updateDoc(doc(db,'withdrawals',id),{transferProofRead:true,transferProofOcr:text,transferProofReadAt:serverTimestamp(),transferProofBy:currentUser.uid,transferProofAttached:true});
