@@ -28,6 +28,7 @@ small{color:#637089}
   <p class="nav">
     <a href="index.html">Dashboard lama</a>
     <a href="reseller.html">Saldo & Token</a>
+    <a href="paket.html">Halaman Paket Admin</a>
     <a href="admin-owner.html">Owner</a>
   </p>
 
@@ -58,7 +59,7 @@ small{color:#637089}
     <div id="created"></div>
   </section>
 
-  <section class="panel"><h2>Permintaan pembelian token Admin</h2><div id="purchaseRequests">Memuat…</div></section>
+  <section class="panel"><h2>Permintaan pembelian token Admin</h2><p><small>Untuk QRIS, cocokkan nominal OCR dengan mutasi rekening. Masukkan referensi mutasi sebelum menyetujui. Bukti gambar tidak disimpan oleh sistem.</small></p><div id="purchaseRequests">Memuat…</div></section>
   <section class="panel"><h2>Permintaan deposit Admin</h2><div id="depositRequests">Memuat…</div></section>
   <section class="panel"><h2>Daftar Admin & masa aktif</h2><div id="adminList">Memuat…</div></section>
   <section class="panel"><h2>Riwayat token</h2><div id="tokenList">Memuat…</div></section>
@@ -158,10 +159,11 @@ async function load() {
     </tr>`).join('') + '</table>';
 
   $('purchaseRequests').innerHTML = purchases.map(p => `
-    <div class="row panel">
-      <span style="flex:1">${esc(p.adminName)} · ${p.months} bulan · ${rp(p.price)}</span>
-      <button data-approve-p="${esc(p.id)}">Setujui</button>
-      <button class="secondary" data-reject-p="${esc(p.id)}">Tolak</button>
+    <div class="panel">
+      <b>${esc(p.adminName)} · ${p.months} bulan · ${rp(p.price)}</b><p>Status: ${esc(p.status)} · Metode: ${esc(p.paymentMethod || '—')}</p>
+      <p>Nominal terbaca OCR: <b>${rp(p.ocrAmount || 0)}</b></p>
+      <details><summary>Lihat teks hasil OCR</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(p.ocrText || 'Tidak ada data OCR')}</pre></details>
+      ${p.status === 'pending' ? `<div class="row"><button data-approve-p="${esc(p.id)}">Setujui setelah cocok mutasi</button><button class="secondary" data-reject-p="${esc(p.id)}">Tolak</button></div>` : `<small>Referensi mutasi: ${esc(p.mutationReference || '—')}</small>`}
     </div>`).join('') || 'Tidak ada permintaan.';
 
   $('depositRequests').innerHTML = deposits.map(d => `
@@ -172,14 +174,17 @@ async function load() {
     </div>`).join('') || 'Tidak ada permintaan.';
 
   $('tokenList').innerHTML =
-    '<table><tr><th>Kode Token</th><th>Paket</th><th>Status</th><th>Pemilik</th><th>Aksi</th></tr>' +
+    '<div style="overflow:auto"><table><tr><th>Kode Token</th><th>Paket</th><th>Status token</th><th>Dibeli oleh</th><th>Status pembelian</th><th>Digunakan oleh</th><th>Tanggal digunakan</th><th>Aksi</th></tr>' +
     tokens.map(t => `<tr>
-      <td>${esc(t.code || t.codeMasked || '—')}</td>
+      <td>${esc(t.codeMasked || '—')}</td>
       <td>${esc(t.months)} bulan</td>
-      <td>${esc(t.status)}</td>
-      <td>${esc(t.adminName || t.resellerName || '-')}</td>
-      <td><button class="secondary" data-copy-token="${esc(t.id)}" type="button">Salin</button></td>
-    </tr>`).join('') + '</table>';
+      <td><b>${t.status === 'used' ? 'TELAH TERPAKAI' : t.status === 'allocated' ? 'DIBELI ADMIN' : 'STOK SUPERADMIN'}</b></td>
+      <td>${esc(t.purchasedByName || t.adminName || '—')}</td>
+      <td>${t.purchaseId ? 'DIBELI' : 'BELUM DIBELI'}</td>
+      <td>${esc(t.usedByName || t.usedBy || '—')}</td>
+      <td>${t.usedAt?.toDate ? t.usedAt.toDate().toLocaleString('id-ID') : '—'}</td>
+      <td>${t.status === 'available' ? `<button class="secondary" data-copy-token="${esc(t.id)}" type="button">Salin</button>` : '—'}</td>
+    </tr>`).join('') + '</table></div>';
 }
 
 $('tokenList').addEventListener('click', async e => {
@@ -260,6 +265,19 @@ $('purchaseRequests').addEventListener('click', async e => {
   const approve = b.hasAttribute('data-approve-p');
   const id = b.dataset.approveP || b.dataset.rejectP;
 
+  let mutationReference = '', mutationAmount = 0;
+  if (approve) {
+    const reqSnap = await getDoc(doc(db, 'tokenPurchases', id));
+    if (!reqSnap.exists()) return alert('Permintaan tidak ditemukan.');
+    const reqData = reqSnap.data();
+    mutationAmount = Number(prompt('Masukkan nominal yang terlihat pada mutasi rekening (angka saja):', String(reqData.price)) || 0);
+    if (mutationAmount !== Number(reqData.price)) return alert('Nominal mutasi tidak sama dengan harga paket. Persetujuan dibatalkan.');
+    if (reqData.paymentMethod === 'qris' && Number(reqData.ocrAmount) !== Number(reqData.price)) return alert('Nominal OCR tidak sama dengan harga paket. Periksa bukti dan mutasi secara manual sebelum menyetujui.');
+    mutationReference = prompt('Masukkan nomor referensi / ID mutasi bank yang sudah Anda cocokkan:','') || '';
+    if (!mutationReference.trim()) return alert('Referensi mutasi wajib diisi.');
+    if (!confirm('Saya sudah mencocokkan transaksi ini dengan mutasi rekening dan dana benar-benar masuk. Lanjutkan persetujuan?')) return;
+  }
+
   try {
     await runTransaction(db, async tx => {
       const pr = doc(db, 'tokenPurchases', id);
@@ -283,7 +301,10 @@ $('purchaseRequests').addEventListener('click', async e => {
           status:'approved',
           reviewedAt:serverTimestamp(),
           reviewedBy:me.uid,
-          tokenId:tr.id
+          tokenId:tr.id,
+          mutationReference,
+          mutationAmount,
+          paymentVerified:true
         });
         tx.set(tr, {
           code:p.tokenCode,
@@ -294,9 +315,13 @@ $('purchaseRequests').addEventListener('click', async e => {
           status:'allocated',
           adminId:p.adminId,
           adminName:p.adminName,
+          purchasedBy:p.adminId,
+          purchasedByName:p.adminName,
+          purchaseId:id,
+          purchaseStatus:'approved',
           createdAt:serverTimestamp(),
-          allocatedAt:serverTimestamp(),
-          purchaseId:id
+          purchasedAt:serverTimestamp(),
+          allocatedAt:serverTimestamp()
         });
       } else {
         tx.update(pr, {

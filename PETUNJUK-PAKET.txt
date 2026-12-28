@@ -1,0 +1,13 @@
+PARTS HUB - PEMISAHAN HALAMAN PAKET DAN VERIFIKASI QRIS
+
+1. Halaman Beranda tidak lagi menampilkan form pembelian paket.
+2. Admin membuka paket.html dari menu Paket & Pembelian.
+3. Admin memilih paket, membayar QRIS, memilih gambar bukti, lalu menjalankan OCR.
+4. OCR berjalan di browser. Gambar tidak diunggah ke Firebase Storage dan tidak disimpan ke Firestore. Yang dikirim hanya teks OCR dan perkiraan nominal.
+5. Superadmin membuka superadmin.html, memeriksa teks OCR, mencocokkan nominal dengan mutasi bank, memasukkan nominal mutasi dan referensi mutasi, lalu menyetujui/menolak.
+6. Setelah disetujui, token dibuat dan dialokasikan ke Admin.
+7. Halaman Superadmin menampilkan token DIBELI ADMIN, STOK SUPERADMIN, atau TELAH TERPAKAI, serta identitas Admin yang membeli dan akun yang mengaktifkan token.
+
+PENTING: OCR bukan verifikasi pembayaran. Superadmin wajib memeriksa mutasi rekening secara nyata. Pencocokan mutasi pada versi ini dilakukan manual melalui input nominal dan referensi mutasi; belum ada integrasi API bank.
+
+Deploy semua file hasil ekstrak ke GitHub Pages/hosting yang digunakan. Ganti Firestore Rules dengan isi file firestore.rules melalui Firebase Console > Firestore Database > Rules > Publish.
