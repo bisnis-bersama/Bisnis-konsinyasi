@@ -21,10 +21,10 @@ small{color:#637089}
 .nav a{margin-right:14px;color:#185adb}
 .ok{color:#087b48}.bad{color:#b42318}
 </style>
-</head>
+<style>.fixzy-brand{display:flex;align-items:center;gap:10px;min-width:0}.fixzy-brand img{width:48px;height:42px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(255,196,0,.22))}.fixzy-brand .brand-copy{min-width:0}.fixzy-brand .brand-copy strong{display:block}.fixzy-brand .brand-copy small{display:block}@media(max-width:600px){.fixzy-brand img{width:40px;height:36px}.fixzy-brand{gap:8px}}</style><link rel="icon" type="image/png" href="assets-fixzy-mark.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101d35"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PARTS HUB"><link rel="apple-touch-icon" href="./icon-192.png"></head>
 <body>
 <main class="wrap">
-  <h1>PARTS HUB · Super Admin</h1>
+  <h1 class="fixzy-brand"><img src="assets-fixzy-mark.png" alt="FIXZY"><span>PARTS HUB · Super Admin</span></h1>
   <p class="nav">
     <a href="index.html">Dashboard lama</a>
     <a href="reseller.html">Saldo & Token</a>
@@ -369,5 +369,27 @@ $('depositRequests').addEventListener('click', async e => {
   }
 });
 </script>
-</body>
+<script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('./service-worker.js', {scope:'./'}).catch(function(err){ console.warn('PWA service worker:',err); }); });
+  }
+  var deferredPrompt = null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  var btn = document.createElement('button');
+  btn.type='button'; btn.textContent='Pasang PARTS HUB'; btn.setAttribute('aria-label','Pasang PARTS HUB sebagai aplikasi');
+  btn.style.cssText='position:fixed;z-index:9999;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:12px 17px;background:#facc15;color:#101d35;font:700 14px system-ui;box-shadow:0 6px 22px #0003;display:none;cursor:pointer';
+  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(btn);});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;btn.style.display='block';});
+  if (ios) { document.addEventListener('DOMContentLoaded',function(){btn.style.display='block';}); }
+  btn.addEventListener('click',async function(){
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; btn.style.display='none'; }
+    else if (ios) { alert('Untuk memasang PARTS HUB di iPhone/iPad: ketuk tombol Bagikan di Safari, pilih “Add to Home Screen” / “Tambahkan ke Layar Utama”, lalu ketuk Tambah.'); }
+    else { alert('Jika tombol instal belum muncul, buka menu browser lalu pilih “Install app” atau “Tambahkan ke layar utama”. Pastikan situs dibuka melalui HTTPS.'); }
+  });
+  window.addEventListener('appinstalled',function(){btn.style.display='none';});
+})();
+</script></body>
 </html>

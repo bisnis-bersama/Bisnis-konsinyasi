@@ -13,7 +13,7 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout,.split{grid-template-columns:1fr}.shell{padding:12px}.top{align-items:flex-start;flex-direction:column}.toolbar{align-items:flex-start;flex-direction:column}.toolbar input{max-width:none}}
 @media(max-width:420px){.grid{gap:8px}.card{padding:12px}.metric{font-size:20px}}
 
-</style></head><body><main class="shell" style="max-width:520px;padding-top:8vh"><header class="top"><div><div class="brand">PARTS HUB</div><div class="sub">PENDAFTARAN AKUN ADMIN</div></div></header><section class="panel" style="margin-top:16px"><h2>Buat akun baru</h2><form id="registerForm"><div class="field"><label>Nama lengkap</label><input id="name" autocomplete="name" required maxlength="100" placeholder="Nama lengkap pemilik akun"></div><div class="field"><label>Nama toko</label><input id="storeName" autocomplete="organization" required maxlength="120" placeholder="Nama toko / usaha"></div><div class="field"><label>Nomor WhatsApp</label><input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="Contoh: 081234567890"></div><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required placeholder="email@contoh.com"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimal 6 karakter"></div><div class="field"><label>Ulangi password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Ulangi password"></div><button class="btn" id="registerBtn">Daftar akun</button><p class="hint" id="message">Akun Admin baru mendapat masa gratis 90 hari. Owner didaftarkan dari halaman Kelola Owner oleh Admin.</p></form><p class="hint">Sudah punya akun? <a href="login.html" style="color:#2563eb;font-weight:700">Login</a></p></section></main><script type="module">
+</style><style>.fixzy-brand{display:flex;align-items:center;gap:10px;min-width:0}.fixzy-brand img{width:48px;height:42px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(255,196,0,.22))}.fixzy-brand .brand-copy{min-width:0}.fixzy-brand .brand-copy strong{display:block}.fixzy-brand .brand-copy small{display:block}@media(max-width:600px){.fixzy-brand img{width:40px;height:36px}.fixzy-brand{gap:8px}}</style><link rel="icon" type="image/png" href="assets-fixzy-mark.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101d35"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PARTS HUB"><link rel="apple-touch-icon" href="./icon-192.png"></head><body><main class="shell" style="max-width:520px;padding-top:8vh"><header class="top"><div><div class="brand fixzy-brand"><img src="assets-fixzy-mark.png" alt="FIXZY"><span>PARTS HUB</span></div><div class="sub">PENDAFTARAN AKUN ADMIN</div></div></header><section class="panel" style="margin-top:16px"><h2>Buat akun baru</h2><form id="registerForm"><div class="field"><label>Nama lengkap</label><input id="name" autocomplete="name" required maxlength="100" placeholder="Nama lengkap pemilik akun"></div><div class="field"><label>Nama toko</label><input id="storeName" autocomplete="organization" required maxlength="120" placeholder="Nama toko / usaha"></div><div class="field"><label>Nomor WhatsApp</label><input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="Contoh: 081234567890"></div><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required placeholder="email@contoh.com"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimal 6 karakter"></div><div class="field"><label>Ulangi password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Ulangi password"></div><button class="btn" id="registerBtn">Daftar akun</button><p class="hint" id="message">Akun Admin baru mendapat masa gratis 90 hari. Owner didaftarkan dari halaman Kelola Owner oleh Admin.</p></form><p class="hint">Sudah punya akun? <a href="login.html" style="color:#2563eb;font-weight:700">Login</a></p></section></main><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,updateProfile} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,onSnapshot,runTransaction,serverTimestamp,query,orderBy,setDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -56,4 +56,26 @@ $('registerForm').addEventListener('submit',async e=>{
   $('registerBtn').disabled=false;
  }finally{creating=false}
 });
+</script><script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('./service-worker.js', {scope:'./'}).catch(function(err){ console.warn('PWA service worker:',err); }); });
+  }
+  var deferredPrompt = null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  var btn = document.createElement('button');
+  btn.type='button'; btn.textContent='Pasang PARTS HUB'; btn.setAttribute('aria-label','Pasang PARTS HUB sebagai aplikasi');
+  btn.style.cssText='position:fixed;z-index:9999;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:12px 17px;background:#facc15;color:#101d35;font:700 14px system-ui;box-shadow:0 6px 22px #0003;display:none;cursor:pointer';
+  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(btn);});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;btn.style.display='block';});
+  if (ios) { document.addEventListener('DOMContentLoaded',function(){btn.style.display='block';}); }
+  btn.addEventListener('click',async function(){
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; btn.style.display='none'; }
+    else if (ios) { alert('Untuk memasang PARTS HUB di iPhone/iPad: ketuk tombol Bagikan di Safari, pilih “Add to Home Screen” / “Tambahkan ke Layar Utama”, lalu ketuk Tambah.'); }
+    else { alert('Jika tombol instal belum muncul, buka menu browser lalu pilih “Install app” atau “Tambahkan ke layar utama”. Pastikan situs dibuka melalui HTTPS.'); }
+  });
+  window.addEventListener('appinstalled',function(){btn.style.display='none';});
+})();
 </script></body></html>
