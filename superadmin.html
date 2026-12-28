@@ -59,7 +59,7 @@ small{color:#637089}
     <div id="created"></div>
   </section>
 
-  <section class="panel"><h2>Permintaan pembelian token Admin</h2><p><small>Untuk QRIS, cocokkan nominal OCR dengan mutasi rekening. Masukkan referensi mutasi sebelum menyetujui. Bukti gambar tidak disimpan oleh sistem.</small></p><div id="purchaseRequests">Memuat…</div></section>
+  <section class="panel"><h2>Permintaan pembelian token Admin</h2><p><small>Periksa mutasi rekening melalui aplikasi bank di luar PARTS HUB. Jika dana benar-benar masuk sesuai pesanan, setujui. Tidak ada pencocokan nominal OCR di aplikasi.</small></p><div id="purchaseRequests">Memuat…</div></section>
   <section class="panel"><h2>Permintaan deposit Admin</h2><div id="depositRequests">Memuat…</div></section>
   <section class="panel"><h2>Daftar Admin & masa aktif</h2><div id="adminList">Memuat…</div></section>
   <section class="panel"><h2>Riwayat token</h2><div id="tokenList">Memuat…</div></section>
@@ -160,10 +160,10 @@ async function load() {
 
   $('purchaseRequests').innerHTML = purchases.map(p => `
     <div class="panel">
-      <b>${esc(p.adminName)} · ${p.months} bulan · ${rp(p.price)}</b><p>Status: ${esc(p.status)} · Metode: ${esc(p.paymentMethod || '—')}</p>
-      <p>Nominal terbaca OCR: <b>${rp(p.ocrAmount || 0)}</b></p>
+      <b>${esc(p.adminName)} · ${p.months} bulan · ${Number(p.quantity || 1)} token · Total ${rp(p.price)}</b><p>Status: ${esc(p.status)} · Metode: ${esc(p.paymentMethod || '—')}</p>
+      
       <details><summary>Lihat teks hasil OCR</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(p.ocrText || 'Tidak ada data OCR')}</pre></details>
-      ${p.status === 'pending' ? `<div class="row"><button data-approve-p="${esc(p.id)}">Setujui setelah cocok mutasi</button><button class="secondary" data-reject-p="${esc(p.id)}">Tolak</button></div>` : `<small>Referensi mutasi: ${esc(p.mutationReference || '—')}</small>`}
+      ${p.status === 'pending' ? `<div class="row"><button data-approve-p="${esc(p.id)}">Setujui dana masuk</button><button class="secondary" data-reject-p="${esc(p.id)}">Tolak</button></div>` : `<small>Verifikasi: ${p.paymentVerified ? 'Dana dikonfirmasi masuk oleh Superadmin' : 'Belum diverifikasi'}</small>`}
     </div>`).join('') || 'Tidak ada permintaan.';
 
   $('depositRequests').innerHTML = deposits.map(d => `
@@ -265,18 +265,7 @@ $('purchaseRequests').addEventListener('click', async e => {
   const approve = b.hasAttribute('data-approve-p');
   const id = b.dataset.approveP || b.dataset.rejectP;
 
-  let mutationReference = '', mutationAmount = 0;
-  if (approve) {
-    const reqSnap = await getDoc(doc(db, 'tokenPurchases', id));
-    if (!reqSnap.exists()) return alert('Permintaan tidak ditemukan.');
-    const reqData = reqSnap.data();
-    mutationAmount = Number(prompt('Masukkan nominal yang terlihat pada mutasi rekening (angka saja):', String(reqData.price)) || 0);
-    if (mutationAmount !== Number(reqData.price)) return alert('Nominal mutasi tidak sama dengan harga paket. Persetujuan dibatalkan.');
-    if (reqData.paymentMethod === 'qris' && Number(reqData.ocrAmount) !== Number(reqData.price)) return alert('Nominal OCR tidak sama dengan harga paket. Periksa bukti dan mutasi secara manual sebelum menyetujui.');
-    mutationReference = prompt('Masukkan nomor referensi / ID mutasi bank yang sudah Anda cocokkan:','') || '';
-    if (!mutationReference.trim()) return alert('Referensi mutasi wajib diisi.');
-    if (!confirm('Saya sudah mencocokkan transaksi ini dengan mutasi rekening dan dana benar-benar masuk. Lanjutkan persetujuan?')) return;
-  }
+  if (approve && !confirm('Pastikan Anda sudah memeriksa mutasi rekening di luar PARTS HUB dan dana pembayaran benar-benar masuk. Setujui penerbitan token?')) return;
 
   try {
     await runTransaction(db, async tx => {
@@ -293,35 +282,41 @@ $('purchaseRequests').addEventListener('click', async e => {
         if (p.paymentMethod === 'deposit' && (as.data().depositBalance || 0) < p.price) {
           throw Error('Saldo deposit tidak cukup');
         }
-        const tr = doc(collection(db, 'licenseTokens'));
-        if (p.paymentMethod === 'deposit') {
+        const qty = Math.max(1, Math.min(100, Number(p.quantity || 1)));
+        const tokenIds = [];
+          if (p.paymentMethod === 'deposit') {
           tx.update(ar, {depositBalance:(as.data().depositBalance || 0) - p.price});
+        }
+        for (let i = 0; i < qty; i++) {
+          const tr = doc(collection(db, 'licenseTokens'));
+          const code = 'PH-' + crypto.randomUUID().replaceAll('-','').slice(0,6).toUpperCase() + '-' + crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase();
+          tokenIds.push(tr.id);
+          tx.set(tr, {
+            code,
+            codeMasked:code.slice(0,9) + '••••',
+            months:p.months,
+            days:p.days,
+            price:Number(p.unitPrice || (p.price / qty)),
+            status:'allocated',
+            adminId:p.adminId,
+            adminName:p.adminName,
+            purchasedBy:p.adminId,
+            purchasedByName:p.adminName,
+            purchaseId:id,
+            purchaseStatus:'approved',
+            createdAt:serverTimestamp(),
+            purchasedAt:serverTimestamp(),
+            allocatedAt:serverTimestamp()
+          });
         }
         tx.update(pr, {
           status:'approved',
           reviewedAt:serverTimestamp(),
           reviewedBy:me.uid,
-          tokenId:tr.id,
-          mutationReference,
-          mutationAmount,
-          paymentVerified:true
-        });
-        tx.set(tr, {
-          code:p.tokenCode,
-          codeMasked:p.tokenCode.slice(0,7) + '••••',
-          months:p.months,
-          days:p.days,
-          price:p.price,
-          status:'allocated',
-          adminId:p.adminId,
-          adminName:p.adminName,
-          purchasedBy:p.adminId,
-          purchasedByName:p.adminName,
-          purchaseId:id,
-          purchaseStatus:'approved',
-          createdAt:serverTimestamp(),
-          purchasedAt:serverTimestamp(),
-          allocatedAt:serverTimestamp()
+          tokenIds,
+          tokenCount:qty,
+          paymentVerified:true,
+          verificationMethod:'manual_bank_statement_outside_app'
         });
       } else {
         tx.update(pr, {

@@ -92,10 +92,13 @@ service cloud.firestore {
         && request.resource.data.adminId == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.paymentMethod == 'qris'
-        && request.resource.data.price in [30000, 50000, 100000]
         && request.resource.data.months in [3, 6, 12]
-        && request.resource.data.ocrText is string
-        && request.resource.data.ocrAmount is number;
+        && request.resource.data.quantity is int
+        && request.resource.data.quantity >= 1
+        && request.resource.data.quantity <= 100
+        && request.resource.data.unitPrice == (request.resource.data.months == 3 ? 30000 : request.resource.data.months == 6 ? 50000 : 100000)
+        && request.resource.data.price == request.resource.data.unitPrice * request.resource.data.quantity
+        && request.resource.data.ocrText is string;
       allow update, delete: if isSuper();
     }
 
