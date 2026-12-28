@@ -1,10 +1,353 @@
-<!doctype html><html lang="id"><head>
-<style>body{visibility:hidden}body.auth-ready{visibility:visible}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Super Admin · PARTS HUB</title><style>body{font:15px system-ui;background:#f3f6fb;margin:0;color:#172033}.wrap{max-width:1100px;margin:auto;padding:22px}.panel{background:white;border:1px solid #e1e7f0;border-radius:14px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.metric{font-size:26px;font-weight:800}input,select,button{font:inherit;padding:10px;border:1px solid #ccd5e2;border-radius:9px}button{background:#185adb;color:white;border:0;cursor:pointer}button.secondary{background:#e9eef8;color:#172033}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #e8edf4}small{color:#637089}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.nav a{margin-right:14px;color:#185adb} .ok{color:#087b48}.bad{color:#b42318}</style></head><body><main class="wrap"><h1>PARTS HUB · Super Admin</h1><p class="nav"><a href="index.html">Dashboard lama</a><a href="reseller.html">Saldo & Token</a><a href="admin-owner.html">Owner</a></p><div id="who">Memeriksa akses…</div><section class="grid"><div class="panel"><small>Total Admin</small><div class="metric" id="admins">—</div></div><div class="panel"><small>Pendapatan token</small><div class="metric" id="income">—</div></div><div class="panel"><small>Permintaan pembelian</small><div class="metric" id="requestsCount">—</div></div><div class="panel"><small>Token dibuat</small><div class="metric" id="tokensCount">—</div></div></section><section class="panel"><h2>Buat token aktivasi</h2><div class="row"><select id="plan"><option value="3">3 bulan · Rp30.000</option><option value="6">6 bulan · Rp50.000</option><option value="12">12 bulan · Rp100.000</option></select><input id="tokenQty" type="number" min="1" max="100" value="10"><button id="makeTokens">Buat token</button></div><p><small>Token dibuat dalam status tersedia. Kode token hanya ditampilkan saat pembuatan; simpan dengan aman.</small></p><div id="created"></div></section><section class="panel"><h2>Permintaan pembelian token Admin</h2><div id="purchaseRequests">Memuat…</div></section><section class="panel"><h2>Permintaan deposit Admin</h2><div id="depositRequests">Memuat…</div></section><section class="panel"><h2>Daftar Admin & masa aktif</h2><div id="adminList">Memuat…</div></section><section class="panel"><h2>Riwayat token</h2><div id="tokenList">Memuat…</div></section></main><script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';import{getAuth,onAuthStateChanged,signOut}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';import{getFirestore,collection,doc,getDoc,getDocs,query,where,orderBy,addDoc,setDoc,updateDoc,runTransaction,serverTimestamp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-const cfg={apiKey:"AIzaSyCkGpcdbzp87NY0NsdP3fD08rxVqlBuIOg",authDomain:"konsinyasi-aa1d3.firebaseapp.com",projectId:"konsinyasi-aa1d3",storageBucket:"konsinyasi-aa1d3.firebasestorage.app",messagingSenderId:"556026649011",appId:"1:556026649011:web:008e70ddd57e66c3cb93c6"};const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);const $=id=>document.getElementById(id),rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let me,profile;
-onAuthStateChanged(auth,async u=>{if(!u){location.href='login.html';return}me=u;const p=await getDoc(doc(db,'users',u.uid));profile=p.data();if(profile?.role!=='superadmin') {alert('Khusus Super Admin');await signOut(auth);location.href='login.html';return}document.body.classList.add('auth-ready');$('who').textContent='Login sebagai '+(profile.name||u.email);await load()});
-async function load(){const [us,ts,prs,drs]=await Promise.all([getDocs(query(collection(db,'users'),where('role','==','admin'))),getDocs(collection(db,'licenseTokens')),getDocs(query(collection(db,'tokenPurchases'),where('status','==','pending'))),getDocs(query(collection(db,'depositRequests'),where('status','==','pending')))]);const admins=us.docs.map(x=>({id:x.id,...x.data()})),tokens=ts.docs.map(x=>({id:x.id,...x.data()})),purchases=prs.docs.map(x=>({id:x.id,...x.data()})),deposits=drs.docs.map(x=>({id:x.id,...x.data()}));$('admins').textContent=admins.length;$('tokensCount').textContent=tokens.length;$('requestsCount').textContent=purchases.length;$('income').textContent=rp(tokens.filter(t=>t.status==='used'||t.status==='allocated').reduce((s,t)=>s+(t.price||0),0));$('adminList').innerHTML='<table><tr><th>Admin</th><th>Toko</th><th>Masa aktif</th><th>Saldo deposit</th></tr>'+admins.map(a=>`<tr><td>${esc(a.name||a.email)}</td><td>${esc(a.storeName||'-')}</td><td>${a.activeUntil?.toDate?a.activeUntil.toDate().toLocaleDateString('id-ID'):'Belum aktif'}</td><td>${rp(a.depositBalance)}</td></tr>`).join('')+'</table>';$('purchaseRequests').innerHTML=purchases.map(p=>`<div class="row panel"><span style="flex:1">${esc(p.adminName)} · ${p.months} bulan · ${rp(p.price)}</span><button data-approve-p="${p.id}">Setujui</button><button class="secondary" data-reject-p="${p.id}">Tolak</button></div>`).join('')||'Tidak ada permintaan.';$('depositRequests').innerHTML=deposits.map(d=>`<div class="row panel"><span style="flex:1">${esc(d.adminName)} · ${rp(d.amount)} · ${esc(d.note||'')}</span><button data-approve-d="${d.id}">Setujui deposit</button><button class="secondary" data-reject-d="${d.id}">Tolak</button></div>`).join('')||'Tidak ada permintaan.';$('tokenList').innerHTML='<table><tr><th>Kode</th><th>Paket</th><th>Status</th><th>Pemilik</th></tr>'+tokens.map(t=>`<tr><td>${esc(t.codeMasked||'••••••••')}</td><td>${t.months} bulan</td><td>${esc(t.status)}</td><td>${esc(t.adminName||t.resellerName||'-')}</td></tr>`).join('')+'</table>'}
-$('makeTokens').onclick=async()=>{const months=Number($('plan').value),qty=Math.max(1,Math.min(100,Number($('tokenQty').value)||1)),price={3:30000,6:50000,12:100000}[months],codes=[];for(let i=0;i<qty;i++){const code='PH-'+crypto.randomUUID().replaceAll('-','').slice(0,4).toUpperCase()+'-'+crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase();const id=crypto.randomUUID();await setDoc(doc(db,'licenseTokens',id),{code,codeMasked:code.slice(0,7)+'••••',months,days:months===12?365:months*30,price,status:'available',createdBy:me.uid,createdAt:serverTimestamp()});codes.push(code)}$('created').innerHTML='<b>Token dibuat:</b><pre>'+codes.join('\n')+'</pre><button id="copy">Salin daftar token</button>';$('copy').onclick=()=>navigator.clipboard.writeText(codes.join('\n'));await load()};
-$('purchaseRequests').addEventListener('click',async e=>{const b=e.target.closest('[data-approve-p],[data-reject-p]');if(!b)return;const approve=b.hasAttribute('data-approve-p'),id=b.dataset.approveP||b.dataset.rejectP;try{await runTransaction(db,async tx=>{const pr=doc(db,'tokenPurchases',id),ps=await tx.get(pr);if(!ps.exists()||ps.data().status!=='pending')throw Error('Permintaan sudah diproses');const p=ps.data(),ar=doc(db,'users',p.adminId),as=await tx.get(ar);if(!as.exists())throw Error('Admin tidak ditemukan');if(approve){if(p.paymentMethod==='deposit'&&(as.data().depositBalance||0)<p.price)throw Error('Saldo deposit tidak cukup');const tr=doc(collection(db,'licenseTokens'));if(p.paymentMethod==='deposit')tx.update(ar,{depositBalance:(as.data().depositBalance||0)-p.price});tx.update(pr,{status:'approved',reviewedAt:serverTimestamp(),reviewedBy:me.uid,tokenId:tr.id});tx.set(tr,{code:p.tokenCode,codeMasked:p.tokenCode.slice(0,7)+'••••',months:p.months,days:p.days,price:p.price,status:'allocated',adminId:p.adminId,adminName:p.adminName,createdAt:serverTimestamp(),allocatedAt:serverTimestamp(),purchaseId:id})}else tx.update(pr,{status:'rejected',reviewedAt:serverTimestamp(),reviewedBy:me.uid})});await load()}catch(err){alert(err.message)}});
-$('depositRequests').addEventListener('click',async e=>{const b=e.target.closest('[data-approve-d],[data-reject-d]');if(!b)return;const ok=b.hasAttribute('data-approve-d'),id=b.dataset.approveD||b.dataset.rejectD;try{await runTransaction(db,async tx=>{const r=doc(db,'depositRequests',id),s=await tx.get(r);if(!s.exists()||s.data().status!=='pending')throw Error('Sudah diproses');const d=s.data();if(ok){const a=doc(db,'users',d.adminId),as=await tx.get(a);tx.update(a,{depositBalance:(as.data().depositBalance||0)+d.amount});tx.update(r,{status:'approved',reviewedAt:serverTimestamp(),reviewedBy:me.uid})}else tx.update(r,{status:'rejected',reviewedAt:serverTimestamp(),reviewedBy:me.uid})}) ;await load()}catch(err){alert(err.message)}});
-</script></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+<style>body{visibility:hidden}body.auth-ready{visibility:visible}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Admin · PARTS HUB</title>
+<style>
+body{font:15px system-ui;background:#f3f6fb;margin:0;color:#172033}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel{background:white;border:1px solid #e1e7f0;border-radius:14px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.metric{font-size:26px;font-weight:800}
+input,select,button{font:inherit;padding:10px;border:1px solid #ccd5e2;border-radius:9px}
+button{background:#185adb;color:white;border:0;cursor:pointer}
+button.secondary{background:#e9eef8;color:#172033}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:9px;border-bottom:1px solid #e8edf4}
+small{color:#637089}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nav a{margin-right:14px;color:#185adb}
+.ok{color:#087b48}.bad{color:#b42318}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>PARTS HUB · Super Admin</h1>
+  <p class="nav">
+    <a href="index.html">Dashboard lama</a>
+    <a href="reseller.html">Saldo & Token</a>
+    <a href="admin-owner.html">Owner</a>
+  </p>
+
+  <div class="row">
+    <div id="who" style="flex:1">Memeriksa akses…</div>
+    <button id="logout" class="secondary" type="button">Logout</button>
+  </div>
+
+  <section class="grid">
+    <div class="panel"><small>Total Admin</small><div class="metric" id="admins">—</div></div>
+    <div class="panel"><small>Pendapatan token</small><div class="metric" id="income">—</div></div>
+    <div class="panel"><small>Permintaan pembelian</small><div class="metric" id="requestsCount">—</div></div>
+    <div class="panel"><small>Token dibuat</small><div class="metric" id="tokensCount">—</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Buat token aktivasi</h2>
+    <div class="row">
+      <select id="plan">
+        <option value="3">3 bulan · Rp30.000</option>
+        <option value="6">6 bulan · Rp50.000</option>
+        <option value="12">12 bulan · Rp100.000</option>
+      </select>
+      <input id="tokenQty" type="number" min="1" max="100" value="10">
+      <button id="makeTokens" type="button">Buat token</button>
+    </div>
+    <p><small>Token dibuat dalam status tersedia. Simpan kode token dengan aman.</small></p>
+    <div id="created"></div>
+  </section>
+
+  <section class="panel"><h2>Permintaan pembelian token Admin</h2><div id="purchaseRequests">Memuat…</div></section>
+  <section class="panel"><h2>Permintaan deposit Admin</h2><div id="depositRequests">Memuat…</div></section>
+  <section class="panel"><h2>Daftar Admin & masa aktif</h2><div id="adminList">Memuat…</div></section>
+  <section class="panel"><h2>Riwayat token</h2><div id="tokenList">Memuat…</div></section>
+</main>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {
+  getFirestore,collection,doc,getDoc,getDocs,query,where,addDoc,
+  setDoc,updateDoc,runTransaction,serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const cfg = {
+  apiKey: "AIzaSyCkGpcdbzp87NY0NsdP3fD08rxVqlBuIOg",
+  authDomain: "konsinyasi-aa1d3.firebaseapp.com",
+  projectId: "konsinyasi-aa1d3",
+  storageBucket: "konsinyasi-aa1d3.firebasestorage.app",
+  messagingSenderId: "556026649011",
+  appId: "1:556026649011:web:008e70ddd57e66c3cb93c6"
+};
+
+const app = initializeApp(cfg);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+let me, profile;
+
+$('logout').onclick = async () => {
+  if (!confirm('Yakin ingin logout?')) return;
+  $('logout').disabled = true;
+  try {
+    await signOut(auth);
+    location.href = 'login.html';
+  } catch (err) {
+    alert('Gagal logout: ' + err.message);
+    $('logout').disabled = false;
+  }
+};
+
+onAuthStateChanged(auth, async u => {
+  if (!u) {
+    location.href = 'login.html';
+    return;
+  }
+  me = u;
+  try {
+    const p = await getDoc(doc(db, 'users', u.uid));
+    profile = p.data();
+    if (profile?.role !== 'superadmin') {
+      alert('Khusus Super Admin');
+      await signOut(auth);
+      location.href = 'login.html';
+      return;
+    }
+    document.body.classList.add('auth-ready');
+    $('who').textContent = 'Login sebagai ' + (profile.name || u.email);
+    await load();
+  } catch (err) {
+    alert('Gagal memeriksa akses atau memuat data: ' + err.message);
+    document.body.classList.add('auth-ready');
+  }
+});
+
+async function load() {
+  const [us, ts, prs, drs] = await Promise.all([
+    getDocs(query(collection(db, 'users'), where('role', '==', 'admin'))),
+    getDocs(collection(db, 'licenseTokens')),
+    getDocs(query(collection(db, 'tokenPurchases'), where('status', '==', 'pending'))),
+    getDocs(query(collection(db, 'depositRequests'), where('status', '==', 'pending')))
+  ]);
+
+  const admins = us.docs.map(x => ({id:x.id,...x.data()}));
+  const tokens = ts.docs.map(x => ({id:x.id,...x.data()}));
+  const purchases = prs.docs.map(x => ({id:x.id,...x.data()}));
+  const deposits = drs.docs.map(x => ({id:x.id,...x.data()}));
+
+  $('admins').textContent = admins.length;
+  $('tokensCount').textContent = tokens.length;
+  $('requestsCount').textContent = purchases.length;
+  $('income').textContent = rp(tokens
+    .filter(t => t.status === 'used' || t.status === 'allocated')
+    .reduce((s,t) => s + (t.price || 0), 0));
+
+  $('adminList').innerHTML =
+    '<table><tr><th>Admin</th><th>Toko</th><th>Masa aktif</th><th>Saldo deposit</th></tr>' +
+    admins.map(a => `<tr>
+      <td>${esc(a.name || a.email)}</td>
+      <td>${esc(a.storeName || '-')}</td>
+      <td>${a.activeUntil?.toDate ? a.activeUntil.toDate().toLocaleDateString('id-ID') : 'Belum aktif'}</td>
+      <td>${rp(a.depositBalance)}</td>
+    </tr>`).join('') + '</table>';
+
+  $('purchaseRequests').innerHTML = purchases.map(p => `
+    <div class="row panel">
+      <span style="flex:1">${esc(p.adminName)} · ${p.months} bulan · ${rp(p.price)}</span>
+      <button data-approve-p="${esc(p.id)}">Setujui</button>
+      <button class="secondary" data-reject-p="${esc(p.id)}">Tolak</button>
+    </div>`).join('') || 'Tidak ada permintaan.';
+
+  $('depositRequests').innerHTML = deposits.map(d => `
+    <div class="row panel">
+      <span style="flex:1">${esc(d.adminName)} · ${rp(d.amount)} · ${esc(d.note || '')}</span>
+      <button data-approve-d="${esc(d.id)}">Setujui deposit</button>
+      <button class="secondary" data-reject-d="${esc(d.id)}">Tolak</button>
+    </div>`).join('') || 'Tidak ada permintaan.';
+
+  $('tokenList').innerHTML =
+    '<table><tr><th>Kode Token</th><th>Paket</th><th>Status</th><th>Pemilik</th><th>Aksi</th></tr>' +
+    tokens.map(t => `<tr>
+      <td>${esc(t.code || t.codeMasked || '—')}</td>
+      <td>${esc(t.months)} bulan</td>
+      <td>${esc(t.status)}</td>
+      <td>${esc(t.adminName || t.resellerName || '-')}</td>
+      <td><button class="secondary" data-copy-token="${esc(t.id)}" type="button">Salin</button></td>
+    </tr>`).join('') + '</table>';
+}
+
+$('tokenList').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-copy-token]');
+  if (!btn) return;
+
+  const id = btn.dataset.copyToken;
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  try {
+    const snap = await getDoc(doc(db, 'licenseTokens', id));
+    const token = snap.data();
+    if (!snap.exists() || !token?.code) {
+      alert('Kode token asli tidak ditemukan di database.');
+      return;
+    }
+    await navigator.clipboard.writeText(token.code);
+    btn.textContent = 'Tersalin!';
+    setTimeout(() => {
+      btn.textContent = oldText;
+      btn.disabled = false;
+    }, 1500);
+  } catch (err) {
+    alert('Gagal menyalin token. Pastikan halaman dibuka melalui HTTPS dan izin clipboard tersedia. ' + err.message);
+  } finally {
+    if (btn.textContent !== 'Tersalin!') btn.disabled = false;
+  }
+});
+
+$('makeTokens').onclick = async () => {
+  const months = Number($('plan').value);
+  const qty = Math.max(1, Math.min(100, Number($('tokenQty').value) || 1));
+  const price = {3:30000,6:50000,12:100000}[months];
+  const codes = [];
+
+  try {
+    $('makeTokens').disabled = true;
+    for (let i = 0; i < qty; i++) {
+      const code = 'PH-' +
+        crypto.randomUUID().replaceAll('-','').slice(0,4).toUpperCase() + '-' +
+        crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase();
+      const id = crypto.randomUUID();
+      await setDoc(doc(db, 'licenseTokens', id), {
+        code,
+        codeMasked: code.slice(0,7) + '••••',
+        months,
+        days: months === 12 ? 365 : months * 30,
+        price,
+        status: 'available',
+        createdBy: me.uid,
+        createdAt: serverTimestamp()
+      });
+      codes.push(code);
+    }
+
+    $('created').innerHTML =
+      '<b>Token dibuat:</b><pre id="createdCodes"></pre><button id="copy" type="button">Salin daftar token</button>';
+    $('createdCodes').textContent = codes.join('\n');
+    $('copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(codes.join('\n'));
+        $('copy').textContent = 'Tersalin!';
+      } catch {
+        alert('Gagal menyalin. Pastikan halaman dibuka melalui HTTPS.');
+      }
+    };
+    await load();
+  } catch (err) {
+    alert('Gagal membuat token: ' + err.message);
+  } finally {
+    $('makeTokens').disabled = false;
+  }
+};
+
+$('purchaseRequests').addEventListener('click', async e => {
+  const b = e.target.closest('[data-approve-p],[data-reject-p]');
+  if (!b) return;
+  const approve = b.hasAttribute('data-approve-p');
+  const id = b.dataset.approveP || b.dataset.rejectP;
+
+  try {
+    await runTransaction(db, async tx => {
+      const pr = doc(db, 'tokenPurchases', id);
+      const ps = await tx.get(pr);
+      if (!ps.exists() || ps.data().status !== 'pending') throw Error('Permintaan sudah diproses');
+
+      const p = ps.data();
+      const ar = doc(db, 'users', p.adminId);
+      const as = await tx.get(ar);
+      if (!as.exists()) throw Error('Admin tidak ditemukan');
+
+      if (approve) {
+        if (p.paymentMethod === 'deposit' && (as.data().depositBalance || 0) < p.price) {
+          throw Error('Saldo deposit tidak cukup');
+        }
+        const tr = doc(collection(db, 'licenseTokens'));
+        if (p.paymentMethod === 'deposit') {
+          tx.update(ar, {depositBalance:(as.data().depositBalance || 0) - p.price});
+        }
+        tx.update(pr, {
+          status:'approved',
+          reviewedAt:serverTimestamp(),
+          reviewedBy:me.uid,
+          tokenId:tr.id
+        });
+        tx.set(tr, {
+          code:p.tokenCode,
+          codeMasked:p.tokenCode.slice(0,7) + '••••',
+          months:p.months,
+          days:p.days,
+          price:p.price,
+          status:'allocated',
+          adminId:p.adminId,
+          adminName:p.adminName,
+          createdAt:serverTimestamp(),
+          allocatedAt:serverTimestamp(),
+          purchaseId:id
+        });
+      } else {
+        tx.update(pr, {
+          status:'rejected',
+          reviewedAt:serverTimestamp(),
+          reviewedBy:me.uid
+        });
+      }
+    });
+    await load();
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+$('depositRequests').addEventListener('click', async e => {
+  const b = e.target.closest('[data-approve-d],[data-reject-d]');
+  if (!b) return;
+  const ok = b.hasAttribute('data-approve-d');
+  const id = b.dataset.approveD || b.dataset.rejectD;
+
+  try {
+    await runTransaction(db, async tx => {
+      const r = doc(db, 'depositRequests', id);
+      const s = await tx.get(r);
+      if (!s.exists() || s.data().status !== 'pending') throw Error('Sudah diproses');
+
+      const d = s.data();
+      if (ok) {
+        const a = doc(db, 'users', d.adminId);
+        const as = await tx.get(a);
+        if (!as.exists()) throw Error('Admin tidak ditemukan');
+        tx.update(a, {depositBalance:(as.data().depositBalance || 0) + d.amount});
+        tx.update(r, {
+          status:'approved',
+          reviewedAt:serverTimestamp(),
+          reviewedBy:me.uid
+        });
+      } else {
+        tx.update(r, {
+          status:'rejected',
+          reviewedAt:serverTimestamp(),
+          reviewedBy:me.uid
+        });
+      }
+    });
+    await load();
+  } catch (err) {
+    alert(err.message);
+  }
+});
+</script>
+</body>
+</html>
