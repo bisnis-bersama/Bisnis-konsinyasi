@@ -68,9 +68,12 @@ service cloud.firestore {
     }
     match /withdrawals/{id} {
       allow read: if signedIn() && canReadTenant(resource.data);
-      allow create: if tenantActive()
+
+      // Admin mengajukan penarikan dengan data rekening lengkap.
+      allow create: if adminActive()
         && canWriteTenant(request.resource.data)
         && request.resource.data.amount is number
+        && request.resource.data.amount > 0
         && request.resource.data.bankName is string
         && request.resource.data.bankName.size() >= 2
         && request.resource.data.accountNumber is string
@@ -79,9 +82,53 @@ service cloud.firestore {
         && request.resource.data.accountName.size() >= 2
         && request.resource.data.status == 'pending'
         && request.resource.data.requestedBy == request.auth.uid;
-      allow update: if tenantActive() && canReadTenant(resource.data)
+
+      // Owner hanya boleh merekam hasil OCR pada permintaan pending.
+      allow update: if ownerActive()
+        && canReadTenant(resource.data)
+        && resource.data.status == 'pending'
         && request.resource.data.adminId == resource.data.adminId
-        && request.resource.data.ownerId == resource.data.ownerId;
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'transferProofRead',
+          'transferProofOcr',
+          'transferProofReadAt',
+          'transferProofBy',
+          'transferProofAttached',
+          'status',
+          'reviewedAt',
+          'reviewedBy',
+          'reviewedByEmail',
+          'rejectionReason'
+        ])
+        && (
+          // OCR harus disimpan oleh Owner yang sedang login.
+          (
+            request.resource.data.status == 'pending'
+            && request.resource.data.transferProofRead == true
+            && request.resource.data.transferProofAttached == true
+            && request.resource.data.transferProofOcr is string
+            && request.resource.data.transferProofOcr.size() >= 5
+            && request.resource.data.transferProofBy == request.auth.uid
+          )
+          ||
+          // Setujui hanya jika bukti OCR sudah tersimpan oleh Owner ini.
+          (
+            request.resource.data.status == 'approved'
+            && resource.data.transferProofRead == true
+            && resource.data.transferProofAttached == true
+            && resource.data.transferProofOcr is string
+            && resource.data.transferProofBy == request.auth.uid
+            && request.resource.data.reviewedBy == request.auth.uid
+          )
+          ||
+          // Owner boleh menolak dengan atau tanpa OCR.
+          (
+            request.resource.data.status == 'rejected'
+            && request.resource.data.reviewedBy == request.auth.uid
+          )
+        );
+
       allow delete: if isSuper();
     }
 

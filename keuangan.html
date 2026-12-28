@@ -59,10 +59,42 @@ function guard(){onAuthStateChanged(auth,async user=>{if(!user){location.href='l
 
 guard();
 function render(){const t=totals();document.getElementById('sold').textContent=rupiah(t.sold);document.getElementById('paid').textContent=rupiah(t.withdrawn);document.getElementById('wait').textContent=rupiah(t.pending);document.getElementById('free').textContent=rupiah(t.available);
-document.getElementById('withdrawHistory').innerHTML=withdrawals.slice().map(x=>`<div class="list-row"><span>${rupiah(x.amount)}<br><small>${when(x.at)} · ${esc(x.bankName||'')} · Rek: ${esc(x.accountNumber||'')} · a.n. ${esc(x.accountName||'')} · ${esc(x.note||'')}</small></span><b class="${x.status==='approved'?'green':x.status==='rejected'?'red':''}">${x.status==='pending'?'Menunggu':x.status==='approved'?'Disetujui':'Ditolak'}</b></div>`).join('')||'Belum ada penarikan.';
-document.getElementById('requests').innerHTML=withdrawals.filter(x=>x.status==='pending').map(x=>`<div class="list-row"><span><b>${rupiah(x.amount)}</b><br><small>${esc(x.bankName||'Bank belum dicantumkan')} · Rek: ${esc(x.accountNumber||'')} · a.n. ${esc(x.accountName||'')}<br>${esc(x.note||'Tanpa keterangan')} · ${when(x.at)}</small></span><span class="actions"><button class="btn small" data-approve="${x.id}">Setujui</button><button class="btn danger small" data-reject="${x.id}">Tolak</button></span></div>`).join('')||'Tidak ada permintaan menunggu.'}
+document.getElementById('withdrawHistory').innerHTML=withdrawals.slice().map(x=>`<div class="list-row"><span>${rupiah(x.amount)}<br><small>${when(x.at)} · ${esc(x.bankName||'')} · Rek: ${esc(x.accountNumber||'')} · a.n. ${esc(x.accountName||'')} · ${esc(x.note||'')}<br>${x.transferProofAttached?'Bukti transfer Owner: DISERTAKAN · OCR: '+esc(x.transferProofOcr||'Terekam'):'Bukti transfer Owner: belum ada'}</small></span><b class="${x.status==='approved'?'green':x.status==='rejected'?'red':''}">${x.status==='pending'?'Menunggu':x.status==='approved'?'Disetujui':'Ditolak'}</b></div>`).join('')||'Belum ada penarikan.';
+document.getElementById('requests').innerHTML=withdrawals.filter(x=>x.status==='pending').map(x=>`<div class="list-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${rupiah(x.amount)}</b><small>${when(x.at)}</small></div><small>${esc(x.bankName||'Bank belum dicantumkan')} · Rek: ${esc(x.accountNumber||'')} · a.n. ${esc(x.accountName||'')}<br>${esc(x.note||'Tanpa keterangan')}</small><div class="field"><label>Bukti transfer dari Owner (diproses di perangkat, gambar tidak diunggah)</label><input type="file" accept="image/*" data-proof-file="${x.id}"></div><div class="actions"><button class="btn secondary small" data-ocr="${x.id}">Baca bukti (OCR)</button><button class="btn small" data-approve="${x.id}" ${x.transferProofRead===true?'':'disabled'}>Setujui Penarikan</button><button class="btn danger small" data-reject="${x.id}">Tolak</button></div>${x.transferProofRead===true?`<p class="hint"><b class="green">Bukti transfer disertakan · OCR selesai</b><br>${esc(x.transferProofOcr||'')}</p>`:'<p class="hint">Owner wajib membaca bukti transfer dengan OCR sebelum menyetujui.</p>'}</div>`).join('')||'Tidak ada permintaan menunggu.'}
 window.addEventListener('partsdata',render);window.addEventListener('partsauth',render);
 document.getElementById('withdrawForm').addEventListener('submit',async e=>{e.preventDefault();if(currentRole!=='admin')return;const amount=Number(document.getElementById('amount').value),bankName=document.getElementById('bankName').value.trim(),accountNumber=document.getElementById('accountNumber').value.trim(),accountName=document.getElementById('accountName').value.trim(),t=totals();if(!Number.isInteger(amount)||amount<1||amount>t.available)return alert('Nominal tidak valid atau melebihi saldo tersedia.');if(!bankName||!accountNumber||!accountName)return alert('Nama bank, nomor rekening, dan nama pemilik rekening wajib diisi.');if(!/^[0-9]{5,34}$/.test(accountNumber.replace(/[ -]/g,'')))return alert('Nomor rekening harus berisi 5–34 angka.');try{await addDoc(collection(db,'withdrawals'),{...ownerData(),amount,bankName,accountNumber:accountNumber.replace(/[ -]/g,''),accountName,note:document.getElementById('note').value.trim(),status:'pending',requestedBy:currentUser.uid,requestedByEmail:currentUser.email,at:serverTimestamp()});e.target.reset();alert('Permintaan dikirim kepada Owner.')}catch(err){alert(err.message)}});
-document.getElementById('requests').addEventListener('click',async e=>{if(currentRole!=='owner')return;const a=e.target.closest('[data-approve]'),r=e.target.closest('[data-reject]'),id=a?.dataset.approve||r?.dataset.reject;if(!id)return;let reason='';if(r){reason=prompt('Alasan penolakan (opsional):','')??null;if(reason===null)return}try{await runTransaction(db,async tx=>{const ref=doc(db,'withdrawals',id),s=await tx.get(ref);if(!s.exists()||s.data().status!=='pending')throw new Error('Permintaan sudah diproses');tx.update(ref,{status:a?'approved':'rejected',reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid,reviewedByEmail:currentUser.email,rejectionReason:reason})});alert(a?'Penarikan disetujui':'Permintaan ditolak')}catch(err){alert(err.message)}});
+document.getElementById('requests').addEventListener('click',async e=>{
+  if(currentRole!=='owner')return;
+  const ocrBtn=e.target.closest('[data-ocr]'),a=e.target.closest('[data-approve]'),r=e.target.closest('[data-reject]');
+  const id=ocrBtn?.dataset.ocr||a?.dataset.approve||r?.dataset.reject;if(!id)return;
+  if(ocrBtn){
+    const input=document.querySelector(`[data-proof-file="${CSS.escape(id)}"]`),file=input?.files?.[0];
+    if(!file)return alert('Pilih gambar bukti transfer terlebih dahulu.');
+    if(!file.type.startsWith('image/'))return alert('File harus berupa gambar.');
+    ocrBtn.disabled=true;ocrBtn.textContent='Membaca bukti…';
+    try{
+      const { recognize }=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');
+      const result=await recognize(file,'eng');
+      const text=(result.data.text||'').trim().slice(0,5000);
+      if(text.length<5)throw new Error('Tulisan pada bukti tidak terbaca. Coba foto yang lebih jelas.');
+      await updateDoc(doc(db,'withdrawals',id),{transferProofRead:true,transferProofOcr:text,transferProofReadAt:serverTimestamp(),transferProofBy:currentUser.uid,transferProofAttached:true});
+      input.value='';
+      alert('OCR selesai. Gambar hanya diproses di perangkat dan tidak diunggah. Tombol Setujui Penarikan sekarang aktif.');
+    }catch(err){alert('OCR gagal: '+err.message);ocrBtn.disabled=false;ocrBtn.textContent='Baca bukti (OCR)'}
+    return;
+  }
+  let reason='';if(r){reason=prompt('Alasan penolakan (opsional):','')??null;if(reason===null)return}
+  try{
+    await runTransaction(db,async tx=>{
+      const ref=doc(db,'withdrawals',id),snap=await tx.get(ref);
+      if(!snap.exists()||snap.data().status!=='pending')throw new Error('Permintaan sudah diproses');
+      const data=snap.data();
+      if(a&&data.transferProofRead!==true)throw new Error('Bukti transfer wajib dibaca dengan OCR sebelum persetujuan.');
+      if(a&&(!data.transferProofOcr||data.transferProofBy!==currentUser.uid))throw new Error('Hasil OCR bukti transfer belum tersimpan.');
+      tx.update(ref,{status:a?'approved':'rejected',reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid,reviewedByEmail:currentUser.email,rejectionReason:reason||'',transferProofAttached:a?true:(data.transferProofAttached||false)});
+    });
+    alert(a?'Penarikan disetujui':'Permintaan ditolak');
+  }catch(err){alert(err.message)}
+});
 
 </script></body></html>

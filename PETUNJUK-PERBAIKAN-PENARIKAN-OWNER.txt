@@ -1,0 +1,16 @@
+PARTS HUB - PERBAIKAN PENARIKAN & KELOLA OWNER
+
+1. Ganti file keuangan.html dan admin-owner.html pada GitHub dengan versi dari ZIP ini.
+2. Buka Firebase Console > Firestore Database > Rules.
+3. Salin isi firestore.rules dari ZIP ini, lalu Publish.
+4. Buka ulang aplikasi dan login sebagai Owner.
+5. Pada setiap permintaan penarikan, Owner memilih foto bukti transfer lalu menekan Baca bukti (OCR).
+6. OCR berjalan di browser/perangkat. Gambar tidak dikirim atau disimpan di Firebase; hasil teks OCR disimpan pada dokumen penarikan.
+7. Tombol Setujui Penarikan aktif setelah OCR berhasil. Penolakan tetap dapat dilakukan tanpa OCR.
+8. Riwayat Admin menampilkan status bukti transfer dan teks hasil OCR.
+
+Catatan:
+- OCR memerlukan koneksi internet untuk memuat pustaka Tesseract.js dari CDN, tetapi file gambar diproses di browser.
+- OCR hanya mencatat teks yang terbaca; Owner tetap wajib memeriksa transfer secara manual.
+- Halaman Kelola Owner sekarang tidak lagi disembunyikan ketika pemeriksaan Firebase gagal. Pesan kesalahan akan tampil agar penyebabnya dapat diketahui.
+- JavaScript sudah diperiksa dengan node --check. Pengujian login, OCR kamera/file, dan transaksi pada proyek Firebase aktif tetap perlu dilakukan.
