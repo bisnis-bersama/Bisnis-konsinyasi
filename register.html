@@ -17,7 +17,7 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,updateProfile} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,onSnapshot,runTransaction,serverTimestamp,query,orderBy,setDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-const firebaseConfig={apiKey:"AIzaSyDisha1YMrhXtXwCToz1UvpmTzv0siRrJA",authDomain:"data-bisnis.firebaseapp.com",projectId:"data-bisnis",storageBucket:"data-bisnis.firebasestorage.app",messagingSenderId:"1086043517734",appId:"1:1086043517734:web:12c27810d042de9056c7e7"};
+const firebaseConfig={apiKey:"AIzaSyCkGpcdbzp87NY0NsdP3fD08rxVqlBuIOg",authDomain:"konsinyasi-aa1d3.firebaseapp.com",projectId:"konsinyasi-aa1d3",storageBucket:"konsinyasi-aa1d3.firebasestorage.app",messagingSenderId:"556026649011",appId:"1:556026649011:web:008e70ddd57e66c3cb93c6"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 let creating=false,profileReady=false;

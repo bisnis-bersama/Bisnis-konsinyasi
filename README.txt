@@ -1,45 +1,30 @@
-PARTS HUB – MULTI ADMIN, OWNER, LISENSI TOKEN & RESELLER
+PARTS HUB – MULTI ADMIN / MULTI OWNER
 
-ISI PAKET
-- Halaman lama: login, register, dashboard, daftar stok, input stok, ringkasan, keuangan.
-- Halaman baru: superadmin.html (panel Super Admin), admin-owner.html (pendaftaran/pengelolaan Owner), reseller.html (saldo & pembelian token), aktivasi.html (aktivasi token).
-- firestore.rules: rancangan rules untuk model multi-tenant/lisensi. JANGAN dipasang sebelum migrasi data dan penyesuaian semua query halaman lama selesai.
-- firestore.rules.legacy-backup: rules versi proyek lama sebagai referensi.
+MODEL DATA BARU
+- Satu Admin dapat mengelola banyak Owner.
+- Setiap dokumen products, activity, withdrawals wajib memiliki adminId dan ownerId.
+- adminId menunjuk Admin induk; ownerId menunjuk Owner pemilik data.
+- Admin memilih Owner aktif melalui pilihan "Data Owner" di halaman operasional.
+- Owner hanya dapat membaca dan mengubah data dengan ownerId sama dengan UID miliknya.
+- Produk menggunakan ID unik per Owner agar nama barang yang sama tidak bertabrakan.
+- Halaman admin-owner.html mendukung tambah, edit profil, reset password melalui email, dan aktif/nonaktif Owner.
 
-MODEL AKUN
-- Super Admin role: superadmin.
-- Admin role: admin. Trial 90 hari dibuat saat profil Admin dibuat.
-- Owner role: owner, dibuat oleh Admin dan memiliki adminId yang menunjuk Admin induknya.
-- Data bisnis harus memiliki adminId. Untuk data yang sudah ada, migrasikan adminId sebelum rules baru diaktifkan.
+PENTING SEBELUM PRODUKSI
+1. Backup Firestore dan Authentication.
+2. Pastikan Firebase Authentication Email/Password aktif dan domain hosting terotorisasi.
+3. Profil Admin harus memiliki role=admin dan activeUntil timestamp yang masih berlaku.
+4. Profil Owner dibuat dari admin-owner.html; owner mengikuti masa aktif Admin induk.
+5. Dokumen lama yang hanya memiliki adminId belum otomatis terikat ke Owner. Migrasikan setiap products/activity/withdrawals lama dengan ownerId yang benar sebelum menampilkan data lama.
+6. Dokumen produk lama memakai ID global; data baru memakai ID berprefiks UID Owner. Jangan menghapus data lama sebelum diverifikasi.
+7. Uji dengan dua Owner: pastikan Owner A tidak dapat melihat data Owner B, dan Admin dapat berpindah Owner melalui selector.
+8. Firestore Rules di paket ini menegakkan pemisahan berdasarkan adminId + ownerId. Uji Rules di Firebase Emulator sebelum deploy.
 
-LISENSI
-- Trial Admin baru: 90 hari satu kali.
-- Token 3 bulan: Rp30.000 (90 hari).
-- Token 6 bulan: Rp50.000 (180 hari).
-- Token 12 bulan: Rp100.000 (365 hari).
-- Admin mengajukan pembelian token. Super Admin menyetujui. Saat disetujui, saldo deposit Admin berkurang, pendapatan Super Admin bertambah, token dialokasikan ke Admin.
-- Token status: available, allocated, used, cancelled. Token yang dialokasikan ke reseller diberi allocatedTo/resellerId dan status allocated; setelah dipakai status used.
-- Owner mengikuti masa aktif Admin induk.
+BATASAN FITUR AKUN
+- Reset password mengirim tautan ke email Owner; Admin tidak melihat atau mengatur password Owner.
+- Nonaktifkan Owner adalah soft-disable di profil Firestore; akun Authentication tetap ada tetapi aplikasi harus menolak aksesnya.
+- Penghapusan permanen akun Authentication memerlukan backend tepercaya/Cloud Functions, tidak dilakukan dari browser.
+- Pembaruan aturan Firestore dapat memutus akses ke data lama tanpa ownerId sampai migrasi selesai.
 
-PENTING / BATASAN INTEGRASI
-Paket ini menggabungkan file halaman lama dan menambahkan halaman panel baru. Halaman lama berasal dari arsitektur satu Admin/Owner dan belum seluruhnya dimigrasikan ke filter adminId. Karena itu paket ini adalah paket pengembangan/migrasi, BUKAN versi aman untuk langsung dipublikasikan dengan rules baru.
-Jangan mengganti Firestore Rules produksi sampai:
-1. Ekspor/backup Firestore.
-2. Tetapkan UID Super Admin secara manual pada users/{uid} dengan role=superadmin.
-3. Migrasikan users, products, activity, withdrawals lama dengan adminId yang benar.
-4. Sesuaikan query dan penulisan pada halaman lama agar selalu memfilter/menyimpan adminId.
-5. Uji akses menggunakan akun Super Admin, Admin A, Owner A, Admin B, Owner B.
-
-CARA BOOTSTRAP SUPER ADMIN
-Buat akun melalui Firebase Authentication. Setelah itu, di Firestore Console buat users/{UID} dengan field:
-role: "superadmin"
-name: "Super Admin"
-email: "email-login-superadmin"
-createdAt: (timestamp)
-Jangan sediakan pendaftaran Super Admin publik.
-
-KONFIGURASI
-Firebase config proyek lama masih tertanam pada halaman lama dan halaman baru. Ganti konfigurasi bila memakai proyek Firebase berbeda. Hosting wajib HTTPS.
-
-CATATAN KEAMANAN
-Halaman browser bukan batas keamanan. Semua validasi saldo, token, status, kepemilikan, dan masa aktif wajib ditegakkan oleh Firestore Security Rules atau Cloud Functions tepercaya. Untuk penggunaan komersial, proses persetujuan pembelian dan kredit pendapatan Super Admin idealnya dipindahkan ke Cloud Functions callable/transaction dengan Admin SDK agar pengguna tidak dapat memalsukan saldo.
+DEPLOY
+- Upload file HTML dan deploy firestore.rules setelah backup, migrasi, dan pengujian.
+- Jangan menganggap perubahan frontend saja cukup sebagai keamanan; Firestore Rules adalah lapisan otorisasi utama.
