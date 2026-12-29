@@ -26,7 +26,7 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 </nav>
 <h1>Daftar Stok</h1>
 <div class="panel">
- <div class="toolbar"><h2>Daftar stok gabungan</h2><input id="search" placeholder="Cari nama atau kategori…"><select id="categoryFilter" style="max-width:220px;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff"><option value="">Semua kategori</option></select></div>
+ <div class="toolbar"><h2>Daftar stok gabungan</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary small" id="exportExcel">Backup Excel</button><button class="btn secondary small" id="exportPdf">Backup PDF</button><input id="search" placeholder="Cari nama atau kategori…"><select id="categoryFilter" style="max-width:220px;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff"><option value="">Semua kategori</option></select></div></div>
  <div class="table-wrap"><table><thead><tr><th>Nama barang</th><th>Kategori</th><th class="num">Masuk</th><th class="num">Terjual</th><th class="num">Sisa</th><th class="num">Harga</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
  <p class="hint">Admin dapat mengedit data barang. Owner dapat mencatat barang terjual langsung dari daftar.</p>
 </div>
@@ -34,7 +34,7 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,updateProfile} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,onSnapshot,runTransaction,serverTimestamp,query,orderBy,where} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,onSnapshot,runTransaction,serverTimestamp,query,orderBy,where,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const firebaseConfig={apiKey:"AIzaSyCkGpcdbzp87NY0NsdP3fD08rxVqlBuIOg",authDomain:"konsinyasi-aa1d3.firebaseapp.com",projectId:"konsinyasi-aa1d3",storageBucket:"konsinyasi-aa1d3.firebasestorage.app",messagingSenderId:"556026649011",appId:"1:556026649011:web:008e70ddd57e66c3cb93c6"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
@@ -66,7 +66,7 @@ function render(){
  $('rows').innerHTML=rows.map(x=>{
   const remain=(x.totalIn||0)-(x.totalOut||0),category=x.category||'Tanpa kategori';
   let action='—';
-  if(role==='admin') action=`<button class="btn secondary small" data-edit="${esc(x.id)}">Edit</button>`;
+  if(role==='admin') action=`<span class="actions"><button class="btn secondary small" data-edit="${esc(x.id)}">Edit</button><button class="btn danger small" data-delete="${esc(x.id)}">Hapus</button></span>`;
   if(role==='owner') action=`<span class="actions"><input aria-label="Jumlah terjual" type="number" min="1" max="${remain}" step="1" placeholder="Qty" style="width:76px;padding:6px;border:1px solid #d9e1ec;border-radius:8px" data-qty="${esc(x.id)}" ${remain<1?'disabled':''}><button class="btn small" data-sold="${esc(x.id)}" ${remain<1?'disabled':''}>Terjual</button></span>`;
   return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(category)}</td><td class="num">${fmt(x.totalIn||0)}</td><td class="num">${fmt(x.totalOut||0)}</td><td class="num">${fmt(remain)}</td><td class="num">${rupiah(x.price||0)}</td><td>${action}</td></tr>`;
  }).join('')||'<tr><td colspan="7" class="empty">Belum ada produk yang cocok.</td></tr>';
@@ -74,7 +74,7 @@ function render(){
 $('search').addEventListener('input',render);
 $('categoryFilter').addEventListener('change',render);
 $('rows').addEventListener('click',async e=>{
- const edit=e.target.closest('[data-edit]'),sold=e.target.closest('[data-sold]');
+ const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]'),sold=e.target.closest('[data-sold]');
  if(edit){
   if(window.partsRole!=='admin')return;
   const item=items[edit.dataset.edit];if(!item)return;
@@ -88,6 +88,16 @@ $('rows').addEventListener('click',async e=>{
    await addDoc(collection(db,'activity'),{...ownerData(),type:'product_edit',name:newName,category:newCategory,byRole:'admin',byName:currentUser.email,byUid:currentUser.uid,at:serverTimestamp()});
    alert('Data barang berhasil diperbarui.');
   }catch(err){alert('Gagal mengedit: '+err.message)}
+ }
+ if(del){
+  if(window.partsRole!=='admin')return;
+  const item=items[del.dataset.delete];if(!item)return;
+  if(!confirm(`Hapus produk "${item.name}"? Tindakan ini tidak dapat dibatalkan.`))return;
+  try{
+   await deleteDoc(doc(db,'products',item.id));
+   await addDoc(collection(db,'activity'),{...ownerData(),type:'product_delete',name:item.name,category:item.category||'Tanpa kategori',byRole:'admin',byName:currentUser.email,byUid:currentUser.uid,at:serverTimestamp()});
+   alert('Produk berhasil dihapus.');
+  }catch(err){alert('Gagal menghapus produk: '+err.message)}
  }
  if(sold){
   if(window.partsRole!=='owner')return;
@@ -105,6 +115,28 @@ $('rows').addEventListener('click',async e=>{
    alert('Penjualan '+qty+' pcs berhasil dicatat.');
   }catch(err){alert('Gagal mencatat penjualan: '+err.message)}
  }
+});
+function exportRows(){
+ return Object.values(items).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'id')).map(x=>({
+  'Nama Barang':x.name||'',Kategori:x.category||'Tanpa kategori','Stok Masuk':Number(x.totalIn)||0,
+  Terjual:Number(x.totalOut)||0,Sisa:(Number(x.totalIn)||0)-(Number(x.totalOut)||0),'Harga (Rp)':Number(x.price)||0
+ }));
+}
+$('exportExcel').addEventListener('click',async()=>{
+ try{
+  const rows=exportRows();if(!rows.length)return alert('Tidak ada data stok untuk dibackup.');
+  const mod=await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+  const ws=mod.utils.json_to_sheet(rows),wb=mod.utils.book_new();
+  mod.utils.book_append_sheet(wb,ws,'Daftar Stok');
+  mod.writeFile(wb,`backup-stok-parts-hub-${new Date().toISOString().slice(0,10)}.xlsx`);
+ }catch(err){alert('Gagal membuat backup Excel: '+err.message)}
+});
+$('exportPdf').addEventListener('click',()=>{
+ const rows=exportRows();if(!rows.length)return alert('Tidak ada data stok untuk dibackup.');
+ const w=window.open('','_blank');if(!w)return alert('Izinkan pop-up browser untuk membuat PDF.');
+ const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Backup Daftar Stok PARTS HUB</title><style>body{font:12px Arial,sans-serif;padding:24px;color:#172033}h1{font-size:20px}p{color:#555}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ccd4df;padding:7px;text-align:left}th{background:#eef2f8}</style></head><body><h1>Backup Daftar Stok — PARTS HUB</h1><p>Dicetak: ${new Date().toLocaleString('id-ID')}</p><table><thead><tr><th>Nama Barang</th><th>Kategori</th><th>Masuk</th><th>Terjual</th><th>Sisa</th><th>Harga (Rp)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escHtml(r['Nama Barang'])}</td><td>${escHtml(r.Kategori)}</td><td>${r['Stok Masuk']}</td><td>${r.Terjual}</td><td>${r.Sisa}</td><td>${r['Harga (Rp)'].toLocaleString('id-ID')}</td></tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
+ w.document.close();
 });
 window.addEventListener('partsdata',()=>{refreshCategories();render()});
 window.addEventListener('partsauth',()=>{window.partsRole=document.getElementById('userBadge').textContent.startsWith('ADMIN')?'admin':'owner';refreshCategories();render()});
