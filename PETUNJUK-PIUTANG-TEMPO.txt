@@ -1,0 +1,9 @@
+PARTS HUB — FITUR PIUTANG & PENJUALAN TEMPO
+
+1. Upload seluruh isi folder Bisnis-konsinyasi-main ke GitHub Pages, termasuk piutang.html.
+2. Ganti firestore.rules di Firebase Console > Firestore > Rules dengan file firestore.rules dari folder ini, lalu Publish.
+3. Owner mencatat penjualan dari Input Stok. Pilih Tunai atau Tempo. Untuk Tempo, isi nama konsumen, WhatsApp, tanggal jatuh tempo, dan uang muka (boleh 0).
+4. Buka menu Piutang & Tempo. Owner dapat mencatat cicilan dan membuka WhatsApp dengan template pengingat. Admin dapat melihat gabungan piutang semua Owner.
+5. Hanya pembayaran yang benar-benar diterima (uang muka dan cicilan yang dicatat) yang masuk penghasilan. Sisa piutang tidak masuk saldo tersedia.
+
+Catatan: tombol WhatsApp membuka aplikasi/WhatsApp Web dengan pesan terisi; Owner tetap menekan Kirim. Pembayaran dicatat manual setelah uang diterima.

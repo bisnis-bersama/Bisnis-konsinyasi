@@ -1,4 +1,4 @@
-const CACHE_NAME = 'parts-hub-pwa-v1';
+const CACHE_NAME = 'parts-hub-pwa-v2';
 const CORE_ASSETS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./offline.html'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));

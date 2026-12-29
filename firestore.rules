@@ -66,6 +66,47 @@ service cloud.firestore {
       allow create: if tenantActive() && canWriteTenant(request.resource.data) && request.resource.data.byUid == request.auth.uid;
       allow update, delete: if isSuper();
     }
+    match /receivables/{id} {
+      // Admin dapat melihat gabungan piutang semua Owner di bawah adminId-nya.
+      // Owner hanya dapat melihat piutang miliknya sendiri.
+      allow get, list: if signedIn()
+        && ((adminActive() && resource.data.adminId == request.auth.uid)
+          || (ownerActive() && resource.data.adminId == me().adminId && resource.data.ownerId == request.auth.uid));
+
+      // Piutang hanya dibuat oleh Owner melalui transaksi penjualan tempo.
+      allow create: if ownerActive()
+        && request.resource.data.adminId == me().adminId
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() >= 2
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8
+        && request.resource.data.dueDate is string
+        && request.resource.data.totalAmount is number
+        && request.resource.data.totalAmount > 0
+        && request.resource.data.paidAmount is number
+        && request.resource.data.paidAmount >= 0
+        && request.resource.data.paidAmount < request.resource.data.totalAmount
+        && request.resource.data.balance == request.resource.data.totalAmount - request.resource.data.paidAmount
+        && request.resource.data.status in ['unpaid', 'partial'];
+
+      // Hanya Owner pemilik piutang yang boleh mencatat cicilan.
+      allow update: if ownerActive()
+        && resource.data.adminId == me().adminId
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.adminId == resource.data.adminId
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paidAmount','balance','status','lastPaymentAt','lastPaymentAmount','updatedAt'])
+        && request.resource.data.paidAmount is number
+        && request.resource.data.paidAmount > resource.data.paidAmount
+        && request.resource.data.paidAmount <= resource.data.totalAmount
+        && request.resource.data.balance == resource.data.totalAmount - request.resource.data.paidAmount
+        && request.resource.data.status == (request.resource.data.balance == 0 ? 'paid' : 'partial');
+
+      allow delete: if isSuper();
+    }
+
     match /withdrawals/{id} {
       allow read: if signedIn() && canReadTenant(resource.data);
 
