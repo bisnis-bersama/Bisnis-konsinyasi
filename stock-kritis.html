@@ -1,0 +1,144 @@
+<!doctype html><html lang="id"><head>
+<style>body{visibility:hidden}body.auth-ready{visibility:visible}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stok Kritis — PARTS HUB</title><style>
+
+:root{--navy:#101d35;--blue:#2563eb;--bg:#f4f7fb;--ink:#172033;--muted:#68758b;--line:#e4eaf2;--green:#16845b;--red:#c24141;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}.shell{max-width:1180px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:16px 20px;border-radius:16px}
+.brand{font-size:21px;font-weight:800}.sub{font-size:12px;color:#b9c6dc}.userbox{display:flex;align-items:center;gap:10px;font-size:12px;color:#d5deed}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.nav a{background:#fff;border:1px solid var(--line);padding:9px 13px;border-radius:10px;font-size:13px;font-weight:650}.nav a.active{background:#eaf0ff;border-color:#b9cdfd;color:#214da0}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:15px 0}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:25px;font-weight:750;margin-top:5px}.layout{display:grid;grid-template-columns:1fr 2fr;gap:15px}
+h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hint{font-size:12px;color:var(--muted)}.field{margin:11px 0}.field label{display:block;font-size:12px;font-weight:650;color:#536078;margin-bottom:6px}.field input,.field select,.toolbar input{width:100%;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff}
+.btn{border:0;background:var(--blue);color:white;font-weight:700;border-radius:9px;padding:10px 13px;cursor:pointer}.btn:disabled{opacity:.5}.btn.secondary{background:#eaf0fb;color:#244579}.btn.danger{background:#fff0f0;color:var(--red)}.btn.small{padding:6px 9px;font-size:12px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase}.num{text-align:right}.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;background:#edf4ff;color:#2455a0}.green{color:var(--green);font-weight:700}.red{color:var(--red);font-weight:700}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.toolbar input{max-width:280px}.notice{margin:14px 0;padding:12px 15px;border:1px solid #cbdaf8;background:#edf4ff;border-radius:12px;color:#254579;font-size:13px}.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}.actions{display:flex;gap:6px}.split{display:grid;grid-template-columns:1fr 1fr;gap:15px}.list-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.footer{text-align:center;color:var(--muted);font-size:11px;margin:20px 0}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout,.split{grid-template-columns:1fr}.shell{padding:12px}.top{align-items:flex-start;flex-direction:column}.toolbar{align-items:flex-start;flex-direction:column}.toolbar input{max-width:none}}
+@media(max-width:420px){.grid{gap:8px}.card{padding:12px}.metric{font-size:20px}}
+
+</style><style>.fixzy-brand{display:flex;align-items:center;gap:10px;min-width:0}.fixzy-brand img{width:48px;height:42px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(255,196,0,.22))}.fixzy-brand .brand-copy{min-width:0}.fixzy-brand .brand-copy strong{display:block}.fixzy-brand .brand-copy small{display:block}@media(max-width:600px){.fixzy-brand img{width:40px;height:36px}.fixzy-brand{gap:8px}}</style><link rel="icon" type="image/png" href="assets-fixzy-mark.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101d35"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PARTS HUB"><link rel="apple-touch-icon" href="./icon-192.png"></head><body><main class="shell">
+<header class="top"><div><div class="brand fixzy-brand"><img src="assets-fixzy-mark.png" alt="FIXZY"><span>PARTS HUB</span></div><div class="sub">SISTEM KONTROL KONSINYASI SPAREPART HP</div></div><div class="userbox"><span id="userBadge">Memuat akun…</span><button class="btn secondary small" id="logoutBtn">Keluar</button></div></header>
+<nav class="nav">
+<a href="index.html" data-active="index.html">Beranda</a>
+<a href="daftar-stock.html" data-active="daftar-stock.html">Daftar Stok</a>
+<a href="stock-kritis.html" data-active="stock-kritis.html">Stok Kritis</a>
+<a href="input-stock.html" data-active="input-stock.html" data-admin-only>Input Stok</a>
+<a href="ringkasan.html" data-active="ringkasan.html">Ringkasan</a>
+<a href="keuangan.html" data-active="keuangan.html">Keuangan</a>
+<a href="piutang.html" data-active="piutang.html" data-owner-only>Piutang & Tempo</a>
+</nav>
+<h1>Stok Kritis</h1>
+<div class="panel">
+ <div class="toolbar" style="flex-wrap:wrap">
+  <div><h2>Pengelompokan stok kritis</h2><p class="hint" style="margin:0">Produk dengan stok tersisa sama dengan atau di bawah batas minimum akan ditampilkan.</p></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+   <label for="threshold" class="hint">Batas kritis (pcs)</label>
+   <input id="threshold" type="number" min="0" step="1" value="5" style="width:90px;padding:10px;border:1px solid #d9e1ec;border-radius:9px">
+   <button class="btn" id="sendWa">Kirim daftar ke WhatsApp</button>
+  </div>
+ </div>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card"><div class="metric-label">Produk kritis</div><div class="metric" id="criticalCount">0</div></div>
+  <div class="card"><div class="metric-label">Total sisa stok kritis</div><div class="metric" id="criticalUnits">0</div></div>
+  <div class="card"><div class="metric-label">Stok habis</div><div class="metric red" id="outCount">0</div></div>
+ </div>
+ <div class="toolbar" style="flex-wrap:wrap">
+  <input id="search" placeholder="Cari nama atau kategori…">
+  <select id="categoryFilter" style="max-width:220px;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff"><option value="">Semua kategori</option></select>
+ </div>
+ <div class="table-wrap"><table><thead><tr><th>Nama barang</th><th>Kategori</th><th class="num">Masuk</th><th class="num">Terjual</th><th class="num">Sisa</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <p class="hint">Batas kritis dapat diubah. Daftar WhatsApp berisi nama produk, kategori, dan sisa stok sesuai filter yang sedang aktif.</p>
+</div>
+<div class="footer">PARTS HUB • Internal Admin & Owner</div></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,updateProfile} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,onSnapshot,runTransaction,serverTimestamp,query,orderBy,where,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const firebaseConfig={apiKey:"AIzaSyCkGpcdbzp87NY0NsdP3fD08rxVqlBuIOg",authDomain:"konsinyasi-aa1d3.firebaseapp.com",projectId:"konsinyasi-aa1d3",storageBucket:"konsinyasi-aa1d3.firebasestorage.app",messagingSenderId:"556026649011",appId:"1:556026649011:web:008e70ddd57e66c3cb93c6"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('id');
+const fmt=n=>new Intl.NumberFormat('id-ID').format(Number(n)||0);
+const rupiah=n=>'Rp'+fmt(n);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=v=>v?.toDate?v.toDate().toLocaleString('id-ID'):v?new Date(v).toLocaleString('id-ID'):'—';
+let currentUser=null,currentRole=null,currentProfile=null,selectedOwnerId=null,ownerOptions=[],items={},logs=[],withdrawals=[];
+let unsubscribers=[];
+function startData(){unsubscribers.forEach(fn=>fn());unsubscribers=[];items={};logs=[];withdrawals=[];const adminId=currentRole==='admin'?currentUser.uid:currentProfile.adminId;const base=(name)=>currentRole==='owner'?query(collection(db,name),where('adminId','==',adminId),where('ownerId','==',currentUser.uid)):query(collection(db,name),where('adminId','==',adminId));const chosen=d=>currentRole==='owner'||d.ownerId===selectedOwnerId;unsubscribers.push(onSnapshot(base('products'),snap=>{items={};snap.forEach(d=>{if(chosen(d.data()))items[d.id]={id:d.id,...d.data()}});window.dispatchEvent(new Event('partsdata'))},err=>console.error(err)));unsubscribers.push(onSnapshot(base('activity'),snap=>{logs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(chosen).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));window.dispatchEvent(new Event('partsdata'))},err=>console.error(err)));unsubscribers.push(onSnapshot(base('withdrawals'),snap=>{withdrawals=snap.docs.map(d=>({id:d.id,...d.data()})).filter(chosen).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));window.dispatchEvent(new Event('partsdata'))},err=>console.error(err)))}
+async function setupOwnerScope(){if(currentRole!=='admin')return;const q=await getDocs(query(collection(db,'users'),where('adminId','==',currentUser.uid),where('role','==','owner')));ownerOptions=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=='disabled');const nav=document.querySelector('.nav');if(!nav)return;const wrap=document.createElement('div');wrap.id='ownerScopeWrap';wrap.style.cssText='margin:12px 0;padding:10px 12px;background:#fff;border:1px solid #dce4ef;border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';wrap.innerHTML='<label for="ownerScope" style="font-weight:700">Data Owner:</label><select id="ownerScope" style="padding:9px;border:1px solid #ccd5e2;border-radius:8px;min-width:220px"></select><a href="admin-owner.html">Kelola Owner</a>';nav.after(wrap);const sel=wrap.querySelector('select');sel.innerHTML=ownerOptions.map(o=>`<option value="${o.id}">${String(o.name||o.storeName||o.email||o.id).replace(/[&<>"']/g,'')}</option>`).join('');if(!ownerOptions.length){sel.innerHTML='<option value="">Belum ada Owner</option>';selectedOwnerId=null;return}selectedOwnerId=ownerOptions[0].id;sel.value=selectedOwnerId;sel.onchange=()=>{selectedOwnerId=sel.value;startData()}}
+function ownerData(){return {adminId:currentRole==='admin'?currentUser.uid:currentProfile.adminId,ownerId:currentRole==='admin'?selectedOwnerId:currentUser.uid}}
+function totals(){const arr=Object.values(items),sold=logs.filter(x=>x.type==='out'||x.type==='receivable_payment').reduce((s,x)=>s+(Number(x.value)||0),0),withdrawn=withdrawals.filter(x=>x.status==='approved').reduce((s,x)=>s+(Number(x.amount)||0),0),pending=withdrawals.filter(x=>x.status==='pending').reduce((s,x)=>s+(Number(x.amount)||0),0);return{inn:arr.reduce((s,x)=>s+(x.totalIn||0),0),out:arr.reduce((s,x)=>s+(x.totalOut||0),0),stock:arr.reduce((s,x)=>s+(x.totalIn||0)-(x.totalOut||0),0),types:arr.length,sold,withdrawn,pending,available:sold-withdrawn-pending}}
+function layout(){const badge=$('userBadge');if(badge)badge.textContent=(currentRole==='admin'?'ADMIN':'OWNER')+' · '+(currentUser?.email||'');const logout=$('logoutBtn');if(logout)logout.onclick=()=>signOut(auth);document.querySelectorAll('[data-admin-only]').forEach(el=>el.classList.toggle('hidden',currentRole!=='admin'));document.querySelectorAll('[data-owner-only]').forEach(el=>el.classList.toggle('hidden',currentRole!=='owner'));document.querySelectorAll('[data-active]').forEach(el=>el.classList.toggle('active',el.dataset.active===location.pathname.split('/').pop()))}
+function guard(){onAuthStateChanged(auth,async user=>{if(!user){location.href='login.html';return}currentUser=user;try{const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists())throw new Error('Profil peran belum dibuat di users/'+user.uid);currentProfile=snap.data();currentRole=currentProfile.role;if(!['admin','owner'].includes(currentRole))throw new Error('Role akun tidak valid.');if(currentProfile.status==='disabled')throw new Error('Akun dinonaktifkan.');layout();document.body.classList.add('auth-ready');if(currentRole==='admin'){await setupOwnerScope();if(!selectedOwnerId){window.dispatchEvent(new Event('partsdata'));window.dispatchEvent(new Event('partsauth'));return}}startData();window.dispatchEvent(new Event('partsauth'))}catch(err){alert(err.message);await signOut(auth);location.href='login.html'}})}
+
+guard();
+function remain(x){return Number(x.totalIn||0)-Number(x.totalOut||0)}
+function criticalItems(){
+ const threshold=Math.max(0,Math.floor(Number($('threshold').value)||0));
+ const q=norm($('search').value),cat=$('categoryFilter').value;
+ return Object.values(items).filter(x=>remain(x)<=threshold)
+  .filter(x=>(norm(x.name).includes(q)||norm(x.category||'Tanpa kategori').includes(q))&&(!cat||(x.category||'Tanpa kategori')===cat))
+  .sort((a,b)=>remain(a)-remain(b)||String(a.name||'').localeCompare(String(b.name||''),'id'));
+}
+function refreshCategories(){
+ const select=$('categoryFilter'),current=select.value;
+ const cats=[...new Set(Object.values(items).filter(x=>remain(x)<=Math.max(0,Math.floor(Number($('threshold').value)||0))).map(x=>(x.category||'Tanpa kategori').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
+ select.innerHTML='<option value="">Semua kategori</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ if(cats.includes(current))select.value=current;
+}
+function render(){
+ const threshold=Math.max(0,Math.floor(Number($('threshold').value)||0));
+ const all=Object.values(items).filter(x=>remain(x)<=threshold);
+ const rows=criticalItems();
+ $('criticalCount').textContent=fmt(all.length);
+ $('criticalUnits').textContent=fmt(all.reduce((sum,x)=>sum+Math.max(0,remain(x)),0));
+ $('outCount').textContent=fmt(all.filter(x=>remain(x)<=0).length);
+ $('rows').innerHTML=rows.map(x=>{
+  const left=remain(x),category=x.category||'Tanpa kategori';
+  const status=left<=0?'<span class="red">HABIS</span>':'<span style="color:#a16207;font-weight:700">KRITIS</span>';
+  return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(category)}</td><td class="num">${fmt(x.totalIn||0)}</td><td class="num">${fmt(x.totalOut||0)}</td><td class="num ${left<=0?'red':''}">${fmt(left)}</td><td>${status}</td></tr>`;
+ }).join('')||'<tr><td colspan="6" class="empty">Tidak ada produk pada batas stok kritis ini.</td></tr>';
+}
+$('threshold').addEventListener('input',()=>{refreshCategories();render()});
+$('search').addEventListener('input',render);
+$('categoryFilter').addEventListener('change',render);
+$('sendWa').addEventListener('click',()=>{
+ const rows=criticalItems();
+ if(!rows.length)return alert('Tidak ada stok kritis yang cocok untuk dikirim.');
+ const threshold=Math.max(0,Math.floor(Number($('threshold').value)||0));
+ const lines=[
+  '*PERINGATAN STOK KRITIS — PARTS HUB*',
+  `Batas minimum: ${threshold} pcs`,
+  `Jumlah produk: ${rows.length}`,
+  '',
+  ...rows.map((x,i)=>`${i+1}. ${x.name}\n   Kategori: ${x.category||'Tanpa kategori'}\n   Sisa: ${remain(x)} pcs${remain(x)<=0?' (HABIS)':''}`),
+  '',
+  'Mohon lakukan pengecekan dan pengadaan stok.'
+ ];
+ const url='https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+ window.open(url,'_blank','noopener,noreferrer');
+});
+window.addEventListener('partsdata',()=>{refreshCategories();render()});
+window.addEventListener('partsauth',()=>{window.partsRole=document.getElementById('userBadge').textContent.startsWith('ADMIN')?'admin':'owner';refreshCategories();render()});
+</script><script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('./service-worker.js', {scope:'./'}).catch(function(err){ console.warn('PWA service worker:',err); }); });
+  }
+  var deferredPrompt = null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  var btn = document.createElement('button');
+  btn.type='button'; btn.textContent='Pasang PARTS HUB'; btn.setAttribute('aria-label','Pasang PARTS HUB sebagai aplikasi');
+  btn.style.cssText='position:fixed;z-index:9999;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:12px 17px;background:#facc15;color:#101d35;font:700 14px system-ui;box-shadow:0 6px 22px #0003;display:none;cursor:pointer';
+  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(btn);});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;btn.style.display='block';});
+  if (ios) { document.addEventListener('DOMContentLoaded',function(){btn.style.display='block';}); }
+  btn.addEventListener('click',async function(){
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; btn.style.display='none'; }
+    else if (ios) { alert('Untuk memasang PARTS HUB di iPhone/iPad: ketuk tombol Bagikan di Safari, pilih “Add to Home Screen” / “Tambahkan ke Layar Utama”, lalu ketuk Tambah.'); }
+    else { alert('Jika tombol instal belum muncul, buka menu browser lalu pilih “Install app” atau “Tambahkan ke layar utama”. Pastikan situs dibuka melalui HTTPS.'); }
+  });
+  window.addEventListener('appinstalled',function(){btn.style.display='none';});
+})();
+</script></body></html>
