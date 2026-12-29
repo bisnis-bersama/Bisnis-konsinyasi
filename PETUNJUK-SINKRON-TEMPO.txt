@@ -1,0 +1,12 @@
+PARTS HUB — PAKET SINKRON PENJUALAN TEMPO
+
+Isi paket menggabungkan halaman piutang.html, keuangan.html, dan ringkasan.html versi terbaru pada percakapan ini.
+
+Perubahan tampilan:
+- Navigasi Piutang & Tempo disembunyikan dari navigasi Admin; tab tetap tersedia untuk Owner.
+- Halaman bukti piutang yang dibuka Admin menampilkan nilai dasar Admin, pembayaran proporsional bagian Admin, dan sisa bagian dasar Admin; tombol penagihan/cicilan disembunyikan untuk Admin.
+- Owner tetap mengelola harga tempo, tambahan Owner, konsumen, cicilan, dan penagihan.
+- Ringkasan dan Keuangan memakai rumus pemisahan penjualan tunai dan tempo yang tersedia pada file sumber terbaru.
+
+CATATAN KEAMANAN PENTING:
+Versi ini membatasi tampilan Admin di antarmuka. Firestore saat ini masih memberi Admin akses baca ke dokumen receivables yang berisi totalAmount/ownerTempoIncome. Firestore Rules tidak mendukung penyembunyian field per dokumen. Karena itu, agar harga tempo benar-benar tidak dapat dibaca Admin melalui Firestore/API, skema harus dipisah menjadi dokumen bukti Admin (field aman saja) dan dokumen piutang privat Owner, disertai migrasi data dan perubahan transaksi. Jangan anggap penyembunyian UI sebagai proteksi data penuh.
