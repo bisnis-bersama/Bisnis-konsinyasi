@@ -38,9 +38,13 @@ function render(){const outstanding=receivables.reduce((n,r)=>n+Number(r.balance
 function productStock(p){return (Number(p.totalIn)||0)-(Number(p.totalOut)||0)}
 function renderProducts(){
  const q=$('productSearch').value.trim().toLocaleLowerCase('id-ID');
- const matches=products.filter(p=>productStock(p)>0&&(!q||String(p.name||'').toLocaleLowerCase('id-ID').includes(q))).slice(0,12);
+ const matches=products.filter(p=>{
+  const searchable=[p.name,p.model,p.code,p.productCode,p.sku,p.barcode,p.brand,p.category,p.kode,p.kodeProduk]
+    .filter(v=>v!==undefined&&v!==null).join(' ').toLocaleLowerCase('id-ID');
+  return productStock(p)>0&&(!q||searchable.includes(q));
+ }).slice(0,12);
  $('productResults').classList.toggle('hidden',!q);
- $('productResults').innerHTML=matches.length?matches.map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #d8e4f5"><span><b>${esc(p.name)}</b><br><small>Stok ${productStock(p)} · Harga dasar ${rp(p.price||0)}</small></span><button class="btn small" data-add-product="${p.id}">Pilih</button></div>`).join(''):'Produk tidak ditemukan atau stok habis.';
+ $('productResults').innerHTML=matches.length?matches.map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #d8e4f5"><span><b>${esc(p.name||p.model||'Produk')}</b><br><small>${esc(p.code||p.productCode||p.sku||p.barcode||'')} · Stok ${productStock(p)} · Harga dasar ${rp(p.price||0)}</small></span><button class="btn small" data-add-product="${p.id}">Pilih</button></div>`).join(''):'Produk tidak ditemukan atau stok habis. Produk Owner termuat: '+products.length;
 }
 function renderCart(){
  $('tempoCart').innerHTML=cart.length?`<table><thead><tr><th>Produk</th><th>Stok</th><th>Qty</th><th>Harga dasar</th><th>Tambahan tempo/unit</th><th>Total tagihan</th><th></th></tr></thead><tbody>${cart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${productStock(x)}</td><td><input type="number" min="1" max="${productStock(x)}" value="${x.qty}" data-cart-qty="${i}" style="width:70px;padding:7px"></td><td>${rp(x.price)}</td><td><input type="number" min="0" step="1" value="${x.extra}" data-cart-extra="${i}" style="width:110px;padding:7px"></td><td>${rp((x.price+x.extra)*x.qty)}</td><td><button class="btn secondary small" data-remove-cart="${i}">Hapus</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada produk dipilih.</p>';
