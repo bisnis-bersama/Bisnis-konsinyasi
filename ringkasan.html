@@ -69,9 +69,16 @@ function adminBaseOf(r){
 function totals(){
  const arr=Object.values(items);
  const cashSold=logs.filter(x=>x.type==='out'&&x.paymentType!=='tempo').reduce((sum,x)=>sum+(Number(x.value)||0),0);
- const fullyPaidAdminTempo=receivables.filter(r=>Number(r.balance||0)<=0||r.status==='paid').reduce((sum,r)=>sum+adminBaseOf(r),0);
+ // Kreditkan ke saldo Admin hanya porsi harga dasar yang sudah benar-benar dibayar.
+ // Pembayaran cicilan dihitung proporsional terhadap total tagihan; sisa tempo tetap pending.
+ const paidAdminTempo=receivables.reduce((sum,r)=>{
+  const total=Math.max(0,Number(r.totalAmount)||0);
+  const base=adminBaseOf(r);
+  const paid=Math.max(0,Math.min(Number(r.paidAmount)||0,total));
+  return sum+(total>0?base*(paid/total):0);
+ },0);
  const ownerReceived=logs.filter(x=>x.type==='out'||x.type==='receivable_payment').reduce((sum,x)=>sum+(Number(x.value)||0),0);
- const sold=currentRole==='admin'?cashSold+fullyPaidAdminTempo:ownerReceived;
+ const sold=currentRole==='admin'?cashSold+paidAdminTempo:ownerReceived;
  const withdrawn=withdrawals.filter(x=>x.status==='approved').reduce((sum,x)=>sum+(Number(x.amount)||0),0);
  const pending=withdrawals.filter(x=>x.status==='pending').reduce((sum,x)=>sum+(Number(x.amount)||0),0);
  const tempoOutstanding=receivables.reduce((sum,r)=>{
