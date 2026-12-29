@@ -61,16 +61,22 @@ function startData(){unsubscribers.forEach(fn=>fn());unsubscribers=[];items={};l
 unsubscribers.push(onSnapshot(base('receivables'),snap=>{receivables=snap.docs.map(d=>({id:d.id,...d.data()})).filter(chosen);window.dispatchEvent(new Event('partsdata'))},err=>console.error('Gagal memuat saldo tempo Admin:',err)))}
 async function setupOwnerScope(){if(currentRole!=='admin')return;const q=await getDocs(query(collection(db,'users'),where('adminId','==',currentUser.uid),where('role','==','owner')));ownerOptions=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=='disabled');const nav=document.querySelector('.nav');if(!nav)return;const wrap=document.createElement('div');wrap.id='ownerScopeWrap';wrap.style.cssText='margin:12px 0;padding:10px 12px;background:#fff;border:1px solid #dce4ef;border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';wrap.innerHTML='<label for="ownerScope" style="font-weight:700">Data Owner:</label><select id="ownerScope" style="padding:9px;border:1px solid #ccd5e2;border-radius:8px;min-width:220px"></select><a href="admin-owner.html">Kelola Owner</a>';nav.after(wrap);const sel=wrap.querySelector('select');sel.innerHTML='<option value="__all__">Semua Owner — Total Gabungan</option>'+ownerOptions.map(o=>`<option value="${o.id}">${String(o.name||o.storeName||o.email||o.id).replace(/[&<>"']/g,'')}</option>`).join('');if(!ownerOptions.length){sel.innerHTML='<option value="__all__">Semua Owner — Total Gabungan</option>';selectedOwnerId='__all__';sel.value='__all__';startData();return}selectedOwnerId='__all__';sel.value='__all__';sel.onchange=()=>{selectedOwnerId=sel.value;startData()}}
 function ownerData(){return {adminId:currentRole==='admin'?currentUser.uid:currentProfile.adminId,ownerId:currentRole==='admin'?selectedOwnerId:currentUser.uid}}
+function adminBaseOf(r){
+ // Utamakan rincian harga dasar per item agar markup/keuntungan Owner tidak masuk hak Admin.
+ const detail=Array.isArray(r.items)?r.items:[];
+ const fromItems=detail.reduce((sum,it)=>sum+(Number(it.adminAmount)||((Number(it.adminUnitPrice)||0)*(Number(it.qty)||0))),0);
+ return fromItems>0?fromItems:Math.max(0,Number(r.adminBaseAmount??r.totalAmount)||0);
+}
 function totals(){
  const arr=Object.values(items);
  const cashSold=logs.filter(x=>x.type==='out'&&x.paymentType!=='tempo').reduce((sum,x)=>sum+(Number(x.value)||0),0);
- const fullyPaidAdminTempo=receivables.filter(r=>Number(r.balance||0)<=0||r.status==='paid').reduce((sum,r)=>sum+(Number(r.adminBaseAmount??r.totalAmount)||0),0);
+ const fullyPaidAdminTempo=receivables.filter(r=>Number(r.balance||0)<=0||r.status==='paid').reduce((sum,r)=>sum+adminBaseOf(r),0);
  const ownerReceived=logs.filter(x=>x.type==='out'||x.type==='receivable_payment').reduce((sum,x)=>sum+(Number(x.value)||0),0);
  const sold=currentRole==='admin'?cashSold+fullyPaidAdminTempo:ownerReceived;
  const withdrawn=withdrawals.filter(x=>x.status==='approved').reduce((sum,x)=>sum+(Number(x.amount)||0),0);
  const pending=withdrawals.filter(x=>x.status==='pending').reduce((sum,x)=>sum+(Number(x.amount)||0),0);
  const tempoOutstanding=receivables.reduce((sum,r)=>{
-  const total=Number(r.totalAmount)||0,base=Number(r.adminBaseAmount??total)||0;
+  const total=Number(r.totalAmount)||0,base=adminBaseOf(r);
   const paid=Math.max(0,Math.min(Number(r.paidAmount)||0,total));
   const adminPaid=total>0?base*(paid/total):0;
   return sum+Math.max(0,base-adminPaid);
