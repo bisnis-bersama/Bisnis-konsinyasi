@@ -22,7 +22,7 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 <a href="input-stock.html" data-active="input-stock.html" data-admin-only>Input Stok</a>
 <a href="ringkasan.html" data-active="ringkasan.html">Ringkasan</a>
 <a href="keuangan.html" data-active="keuangan.html">Keuangan</a>
-<a href="piutang.html" data-active="piutang.html">Piutang & Tempo</a>
+<a href="piutang.html" data-active="piutang.html" data-owner-only>Penjualan Tempo</a>
 </nav>
 <h1>Keuangan</h1>
 <div class="grid">
@@ -31,6 +31,12 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 <div class="card"><div class="metric-label">Menunggu persetujuan</div><div class="metric" id="wait">Rp0</div></div>
 <div class="card"><div class="metric-label">Saldo tersedia</div><div class="metric green" id="free">Rp0</div></div>
 </div>
+<section class="panel" data-admin-only id="adminTempoPanel" style="margin:0 0 15px">
+  <h2>Saldo Tempo Admin</h2>
+  <div class="metric-label">Bagian harga dasar Admin yang belum dibayar konsumen</div>
+  <div class="metric" id="adminTempoBalance" style="color:var(--amber)">Rp0</div>
+  <p class="hint" id="adminTempoCaption">Hanya laporan. Tidak dapat ditarik. Saat konsumen membayar, bagian hak Admin otomatis dihitung sebagai saldo tersedia.</p>
+</section>
 <section class="split">
 <div class="panel" data-admin-only><h2>Ajukan penarikan saldo</h2><form id="withdrawForm"><div class="field"><label>Nominal penarikan (Rp)</label><input id="amount" type="number" min="1" step="1" required></div><div class="field"><label>Nama bank</label><input id="bankName" maxlength="80" autocomplete="organization" placeholder="Contoh: BCA / BRI / Mandiri" required></div><div class="field"><label>Nomor rekening</label><input id="accountNumber" type="text" inputmode="numeric" maxlength="34" autocomplete="off" placeholder="Masukkan nomor rekening" required></div><div class="field"><label>Nama pemilik rekening</label><input id="accountName" maxlength="100" autocomplete="name" placeholder="Sesuai nama di rekening" required></div><div class="field"><label>Keterangan</label><input id="note" maxlength="160" placeholder="Keterangan penarikan"></div><button class="btn">Kirim permintaan persetujuan</button></form><p class="hint">Saldo baru berkurang setelah Owner menyetujui.</p></div>
 <div class="panel" data-owner-only><h2>Permintaan persetujuan Owner</h2><div id="requests">Memuat…</div></div>
@@ -49,17 +55,40 @@ const fmt=n=>new Intl.NumberFormat('id-ID').format(Number(n)||0);
 const rupiah=n=>'Rp'+fmt(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=v=>v?.toDate?v.toDate().toLocaleString('id-ID'):v?new Date(v).toLocaleString('id-ID'):'—';
-let currentUser=null,currentRole=null,currentProfile=null,selectedOwnerId=null,ownerOptions=[],items={},logs=[],withdrawals=[];
+let currentUser=null,currentRole=null,currentProfile=null,selectedOwnerId=null,ownerOptions=[],items={},logs=[],withdrawals=[],receivables=[];
 let unsubscribers=[];
-function startData(){unsubscribers.forEach(fn=>fn());unsubscribers=[];items={};logs=[];withdrawals=[];const adminId=currentRole==='admin'?currentUser.uid:currentProfile.adminId;const base=(name)=>currentRole==='owner'?query(collection(db,name),where('adminId','==',adminId),where('ownerId','==',currentUser.uid)):query(collection(db,name),where('adminId','==',adminId));const chosen=d=>currentRole==='owner'||d.ownerId===selectedOwnerId;unsubscribers.push(onSnapshot(base('products'),snap=>{items={};snap.forEach(d=>{if(chosen(d.data()))items[d.id]={id:d.id,...d.data()}});window.dispatchEvent(new Event('partsdata'))},err=>console.error(err)));unsubscribers.push(onSnapshot(base('activity'),snap=>{logs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(chosen).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));window.dispatchEvent(new Event('partsdata'))},err=>console.error(err)));unsubscribers.push(onSnapshot(base('withdrawals'),snap=>{withdrawals=snap.docs.map(d=>({id:d.id,...d.data()})).filter(chosen).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));window.dispatchEvent(new Event('partsdata'))},err=>console.error(err)))}
+function startData(){unsubscribers.forEach(fn=>fn());unsubscribers=[];items={};logs=[];withdrawals=[];receivables=[];const adminId=currentRole==='admin'?currentUser.uid:currentProfile.adminId;const base=(name)=>currentRole==='owner'?query(collection(db,name),where('adminId','==',adminId),where('ownerId','==',currentUser.uid)):query(collection(db,name),where('adminId','==',adminId));const chosen=d=>currentRole==='owner'||d.ownerId===selectedOwnerId;unsubscribers.push(onSnapshot(base('products'),snap=>{items={};snap.forEach(d=>{if(chosen(d.data()))items[d.id]={id:d.id,...d.data()}});window.dispatchEvent(new Event('partsdata'))},err=>console.error(err)));unsubscribers.push(onSnapshot(base('activity'),snap=>{logs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(chosen).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));window.dispatchEvent(new Event('partsdata'))},err=>console.error(err)));unsubscribers.push(onSnapshot(base('withdrawals'),snap=>{withdrawals=snap.docs.map(d=>({id:d.id,...d.data()})).filter(chosen).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));window.dispatchEvent(new Event('partsdata'))},err=>console.error(err)));
+unsubscribers.push(onSnapshot(base('receivables'),snap=>{receivables=snap.docs.map(d=>({id:d.id,...d.data()})).filter(chosen);window.dispatchEvent(new Event('partsdata'))},err=>console.error('Gagal memuat saldo tempo Admin:',err)))}
 async function setupOwnerScope(){if(currentRole!=='admin')return;const q=await getDocs(query(collection(db,'users'),where('adminId','==',currentUser.uid),where('role','==','owner')));ownerOptions=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=='disabled');const nav=document.querySelector('.nav');if(!nav)return;const wrap=document.createElement('div');wrap.id='ownerScopeWrap';wrap.style.cssText='margin:12px 0;padding:10px 12px;background:#fff;border:1px solid #dce4ef;border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';wrap.innerHTML='<label for="ownerScope" style="font-weight:700">Data Owner:</label><select id="ownerScope" style="padding:9px;border:1px solid #ccd5e2;border-radius:8px;min-width:220px"></select><a href="admin-owner.html">Kelola Owner</a>';nav.after(wrap);const sel=wrap.querySelector('select');sel.innerHTML=ownerOptions.map(o=>`<option value="${o.id}">${String(o.name||o.storeName||o.email||o.id).replace(/[&<>"']/g,'')}</option>`).join('');if(!ownerOptions.length){sel.innerHTML='<option value="">Belum ada Owner</option>';selectedOwnerId=null;return}selectedOwnerId=ownerOptions[0].id;sel.value=selectedOwnerId;sel.onchange=()=>{selectedOwnerId=sel.value;startData()}}
 function ownerData(){return {adminId:currentRole==='admin'?currentUser.uid:currentProfile.adminId,ownerId:currentRole==='admin'?selectedOwnerId:currentUser.uid}}
-function totals(){const arr=Object.values(items),sold=logs.filter(x=>x.type==='out'||x.type==='receivable_payment').reduce((s,x)=>s+(Number(x.value)||0),0),withdrawn=withdrawals.filter(x=>x.status==='approved').reduce((s,x)=>s+(Number(x.amount)||0),0),pending=withdrawals.filter(x=>x.status==='pending').reduce((s,x)=>s+(Number(x.amount)||0),0);return{inn:arr.reduce((s,x)=>s+(x.totalIn||0),0),out:arr.reduce((s,x)=>s+(x.totalOut||0),0),stock:arr.reduce((s,x)=>s+(x.totalIn||0)-(x.totalOut||0),0),types:arr.length,sold,withdrawn,pending,available:sold-withdrawn-pending}}
+function totals(){
+ const arr=Object.values(items);
+ const cashSold=logs.filter(x=>x.type==='out'&&x.paymentType!=='tempo'&&x.type!=='receivable_payment').reduce((s,x)=>s+(Number(x.value)||0),0);
+ const receivableAdminPaid=receivables.reduce((s,r)=>{
+   const total=Number(r.totalAmount)||0;
+   const base=Number(r.adminBaseAmount??total)||0;
+   const paid=Math.max(0,Math.min(Number(r.paidAmount)||0,total));
+   return s+(total>0?base*(paid/total):0);
+ },0);
+ const ownerReceived=logs.filter(x=>x.type==='receivable_payment').reduce((s,x)=>s+(Number(x.value)||0),0);
+ const sold=currentRole==='admin'?cashSold+receivableAdminPaid:logs.filter(x=>x.type==='out'||x.type==='receivable_payment').reduce((s,x)=>s+(Number(x.value)||0),0);
+ const withdrawn=withdrawals.filter(x=>x.status==='approved').reduce((s,x)=>s+(Number(x.amount)||0),0);
+ const pending=withdrawals.filter(x=>x.status==='pending').reduce((s,x)=>s+(Number(x.amount)||0),0);
+ const tempoOutstanding=receivables.reduce((s,r)=>{
+   const total=Number(r.totalAmount)||0;
+   const base=Number(r.adminBaseAmount??total)||0;
+   const paid=Math.max(0,Math.min(Number(r.paidAmount)||0,total));
+   return s+Math.max(0,base-(total>0?base*(paid/total):0));
+ },0);
+ return{inn:arr.reduce((s,x)=>s+(x.totalIn||0),0),out:arr.reduce((s,x)=>s+(x.totalOut||0),0),stock:arr.reduce((s,x)=>s+(x.totalIn||0)-(x.totalOut||0),0),types:arr.length,sold,withdrawn,pending,available:sold-withdrawn-pending,tempoOutstanding}
+}
 function layout(){const badge=$('userBadge');if(badge)badge.textContent=(currentRole==='admin'?'ADMIN':'OWNER')+' · '+(currentUser?.email||'');const logout=$('logoutBtn');if(logout)logout.onclick=()=>signOut(auth);document.querySelectorAll('[data-admin-only]').forEach(el=>el.classList.toggle('hidden',currentRole!=='admin'));document.querySelectorAll('[data-owner-only]').forEach(el=>el.classList.toggle('hidden',currentRole!=='owner'));document.querySelectorAll('[data-active]').forEach(el=>el.classList.toggle('active',el.dataset.active===location.pathname.split('/').pop()))}
 function guard(){onAuthStateChanged(auth,async user=>{if(!user){location.href='login.html';return}currentUser=user;try{const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists())throw new Error('Profil peran belum dibuat di users/'+user.uid);currentProfile=snap.data();currentRole=currentProfile.role;if(!['admin','owner'].includes(currentRole))throw new Error('Role akun tidak valid.');if(currentProfile.status==='disabled')throw new Error('Akun dinonaktifkan.');layout();document.body.classList.add('auth-ready');if(currentRole==='admin'){await setupOwnerScope();if(!selectedOwnerId){window.dispatchEvent(new Event('partsdata'));window.dispatchEvent(new Event('partsauth'));return}}startData();window.dispatchEvent(new Event('partsauth'))}catch(err){alert(err.message);await signOut(auth);location.href='login.html'}})}
 
 guard();
 function render(){const t=totals();document.getElementById('sold').textContent=rupiah(t.sold);document.getElementById('paid').textContent=rupiah(t.withdrawn);document.getElementById('wait').textContent=rupiah(t.pending);document.getElementById('free').textContent=rupiah(t.available);
+const tempoEl=$('adminTempoBalance');if(tempoEl)tempoEl.textContent=rupiah(t.tempoOutstanding);
+const tempoCaption=$('adminTempoCaption');if(tempoCaption)tempoCaption.textContent=currentRole==='admin'?'Laporan '+(selectedOwnerId?(ownerOptions.find(o=>o.id===selectedOwnerId)?.name||ownerOptions.find(o=>o.id===selectedOwnerId)?.storeName||'Owner terpilih'):'Owner')+'. Tidak dapat ditarik. Bagian Admin dari pembayaran yang diterima otomatis masuk perhitungan saldo tersedia.':'Laporan saldo tempo.';
 document.getElementById('withdrawHistory').innerHTML=withdrawals.slice().map(x=>`<div class="list-row"><span>${rupiah(x.amount)}<br><small>${when(x.at)} · ${esc(x.bankName||'')} · Rek: ${esc(x.accountNumber||'')} · a.n. ${esc(x.accountName||'')} · ${esc(x.note||'')}<br>${x.transferProofAttached?'Bukti transfer Owner: DISERTAKAN · OCR: '+esc(x.transferProofOcr||'Terekam'):'Bukti transfer Owner: belum ada'}</small></span><b class="${x.status==='approved'?'green':x.status==='rejected'?'red':''}">${x.status==='pending'?'Menunggu':x.status==='approved'?'Disetujui':'Ditolak'}</b></div>`).join('')||'Belum ada penarikan.';
 document.getElementById('requests').innerHTML=withdrawals.filter(x=>x.status==='pending').map(x=>`<div class="list-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${rupiah(x.amount)}</b><small>${when(x.at)}</small></div><small>${esc(x.bankName||'Bank belum dicantumkan')} · Rek: ${esc(x.accountNumber||'')} · a.n. ${esc(x.accountName||'')}<br>${esc(x.note||'Tanpa keterangan')}</small><div class="field"><label>Bukti transfer dari Owner (diproses di perangkat, gambar tidak diunggah)</label><input type="file" accept="image/*" data-proof-file="${x.id}"></div><div class="actions"><button class="btn secondary small" data-ocr="${x.id}">Baca bukti (OCR)</button><button class="btn small" data-approve="${x.id}" ${x.transferProofRead===true?'':'disabled'}>Setujui Penarikan</button><button class="btn danger small" data-reject="${x.id}">Tolak</button></div>${x.transferProofRead===true?`<p class="hint"><b class="green">Bukti transfer disertakan · OCR selesai</b><br>${esc(x.transferProofOcr||'')}</p>`:'<p class="hint">Owner wajib membaca bukti transfer dengan OCR sebelum menyetujui.</p>'}</div>`).join('')||'Tidak ada permintaan menunggu.'}
 window.addEventListener('partsdata',render);window.addEventListener('partsauth',render);
