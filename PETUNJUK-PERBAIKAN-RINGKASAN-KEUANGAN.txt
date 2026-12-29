@@ -1,0 +1,15 @@
+PARTS HUB - PERBAIKAN RINGKASAN & KEUANGAN ADMIN
+
+Perubahan:
+1. Ringkasan dan Keuangan Admin memakai dasar harga dasar Admin yang sudah diterima.
+2. Saldo Tempo Admin dihitung dari bagian harga dasar Admin yang masih belum dibayar konsumen.
+3. Saldo tersedia Admin = harga dasar Admin diterima - penarikan disetujui - penarikan menunggu - saldo tempo Admin.
+4. Jika hasil perhitungan negatif, angka negatif ditampilkan merah agar defisit terlihat dan tidak disamarkan.
+5. Form penarikan tidak mengizinkan nominal melebihi saldo tersedia bersih. Jika tampilan gabungan Semua Owner aktif, Admin harus memilih satu Owner sebelum mengajukan penarikan.
+6. Ringkasan gabungan Semua Owner juga diterapkan konsisten pada halaman Keuangan.
+7. Perhitungan keuangan Owner tetap menggunakan penghasilan Owner dan tidak dikurangi saldo tempo Admin.
+
+Catatan:
+- Perubahan hanya pada tampilan/perhitungan Ringkasan dan Keuangan serta versi cache PWA.
+- Tidak mengubah atau menghapus data Firestore.
+- Rumus menggunakan adminBaseAmount pada dokumen receivables. Dokumen tempo lama yang tidak memiliki field tersebut akan memakai totalAmount sebagai fallback, sesuai perilaku kode sebelumnya.
