@@ -71,6 +71,15 @@ tr:last-child td{border-bottom:0}
  td,th{padding:10px}
 }
 
+
+.token-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}
+.token-summary-card{padding:14px;border:1px solid #e3eaf4;border-radius:12px;background:#f8faff}
+.token-summary-card small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.035em}
+.token-summary-card strong{display:block;margin-top:5px;font-size:24px;line-height:1.25;color:#173d78}
+.token-summary-table-wrap{overflow-x:auto;border:1px solid #e8edf5;border-radius:12px}
+.token-summary-table{min-width:620px}
+.token-summary-table tfoot th{background:#edf3fc;color:#173d78}
+
 </style>
 </head>
 <body>
@@ -93,6 +102,12 @@ tr:last-child td{border-bottom:0}
     <div class="panel"><small>Pendapatan token</small><div class="metric" id="income">—</div></div>
     <div class="panel"><small>Permintaan pembelian</small><div class="metric" id="requestsCount">—</div></div>
     <div class="panel"><small>Token dibuat</small><div class="metric" id="tokensCount">—</div></div>
+  </section>
+
+  <section class="panel token-summary-panel">
+    <h2>Rincian stok & penggunaan token</h2>
+    <p><small>Jumlah dihitung dari seluruh data token di database, dipisahkan berdasarkan masa paket.</small></p>
+    <div id="tokenSummary">Memuat rincian token…</div>
   </section>
 
   <section class="panel">
@@ -199,6 +214,29 @@ async function load() {
   $('income').textContent = rp(tokens
     .filter(t => t.status === 'used' || t.status === 'allocated')
     .reduce((s,t) => s + (t.price || 0), 0));
+
+  // Token yang pernah dibeli Admin tetap dihitung sebagai pembelian meskipun sudah dipakai.
+  const planRows = [3, 6, 12].map(months => {
+    const group = tokens.filter(t => Number(t.months) === months);
+    const purchased = group.filter(t => Boolean(t.purchaseId) || t.status === 'allocated');
+    const used = group.filter(t => t.status === 'used');
+    const available = group.filter(t => t.status === 'available');
+    return {months, total:group.length, available:available.length,
+      purchased:purchased.length, used:used.length};
+  });
+  const total = key => planRows.reduce((sum, row) => sum + row[key], 0);
+  $('tokenSummary').innerHTML = `
+    <div class="token-summary-grid">
+      <div class="token-summary-card"><small>Total token dibuat</small><strong>${total('total')} pcs</strong></div>
+      <div class="token-summary-card"><small>Stok Super Admin</small><strong>${total('available')} pcs</strong></div>
+      <div class="token-summary-card"><small>Telah dibeli Admin</small><strong>${total('purchased')} pcs</strong></div>
+      <div class="token-summary-card"><small>Telah dipakai</small><strong>${total('used')} pcs</strong></div>
+    </div>
+    <div class="token-summary-table-wrap"><table class="token-summary-table">
+      <thead><tr><th>Paket</th><th>Total dibuat</th><th>Stok tersedia</th><th>Dibeli Admin</th><th>Telah dipakai</th></tr></thead>
+      <tbody>${planRows.map(r => `<tr><td><b>${r.months} bulan</b></td><td>${r.total} pcs</td><td>${r.available} pcs</td><td>${r.purchased} pcs</td><td>${r.used} pcs</td></tr>`).join('')}</tbody>
+      <tfoot><tr><th>Total</th><th>${total('total')} pcs</th><th>${total('available')} pcs</th><th>${total('purchased')} pcs</th><th>${total('used')} pcs</th></tr></tfoot>
+    </table></div>`;
 
   $('adminList').innerHTML =
     '<table><tr><th>Admin</th><th>Toko</th><th>Masa aktif</th><th>Saldo deposit</th></tr>' +
