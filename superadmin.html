@@ -21,7 +21,58 @@ small{color:#637089}
 .nav a{margin-right:14px;color:#185adb}
 .ok{color:#087b48}.bad{color:#b42318}
 </style>
-<style>.fixzy-brand{display:flex;align-items:center;gap:10px;min-width:0}.fixzy-brand img{width:48px;height:42px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(255,196,0,.22))}.fixzy-brand .brand-copy{min-width:0}.fixzy-brand .brand-copy strong{display:block}.fixzy-brand .brand-copy small{display:block}@media(max-width:600px){.fixzy-brand img{width:40px;height:36px}.fixzy-brand{gap:8px}}</style><link rel="icon" type="image/png" href="assets-fixzy-mark.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101d35"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PARTS HUB"><link rel="apple-touch-icon" href="./icon-192.png"></head>
+<style>.fixzy-brand{display:flex;align-items:center;gap:10px;min-width:0}.fixzy-brand img{width:48px;height:42px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(255,196,0,.22))}.fixzy-brand .brand-copy{min-width:0}.fixzy-brand .brand-copy strong{display:block}.fixzy-brand .brand-copy small{display:block}@media(max-width:600px){.fixzy-brand img{width:40px;height:36px}.fixzy-brand{gap:8px}}</style><link rel="icon" type="image/png" href="assets-fixzy-mark.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101d35"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PARTS HUB"><link rel="apple-touch-icon" href="./icon-192.png"><style>
+
+/* Professional Super Admin refresh — visual only */
+:root{color-scheme:light;--ink:#17243b;--muted:#68778e;--line:#e5eaf2;--brand:#174ea6;--brand2:#2563eb;--surface:#fff;--bg:#f4f7fb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,30px)}
+h1{font-size:clamp(23px,3vw,31px);font-weight:800;letter-spacing:-.035em;margin:4px 0 18px}
+h2{font-size:18px;letter-spacing:-.015em;margin:0 0 14px}
+p{color:var(--muted)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:#eaf0f8;border:1px solid #dce5f1;border-radius:13px;margin:0 0 18px}
+.nav a{display:inline-flex;align-items:center;text-decoration:none;font-size:13px;font-weight:650;color:#234b82;padding:9px 12px;border-radius:9px;margin:0;transition:background .15s,color .15s}
+.nav a:hover{background:#fff;color:var(--brand)}
+#who{font-size:13px;color:var(--muted);font-weight:600}
+.row{gap:10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.2vw,22px);margin:14px 0;box-shadow:0 5px 18px rgba(25,45,78,.045)}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:18px}
+.grid .panel{margin:0;position:relative;overflow:hidden}
+.grid .panel:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#2563eb,#7aa7f8)}
+.grid .panel small{font-size:12px;font-weight:650;letter-spacing:.025em;text-transform:uppercase;color:var(--muted)}
+.metric{font-size:clamp(25px,3vw,32px);line-height:1.2;margin-top:8px;letter-spacing:-.04em;color:#142b4d}
+input,select,button{font:inherit;min-height:42px;border-radius:10px}
+input,select{background:#fff;color:var(--ink);border:1px solid #d5deea;padding:10px 12px;max-width:100%}
+input:focus,select:focus{outline:3px solid rgba(37,99,235,.14);border-color:#6d9bea}
+button{padding:10px 16px;background:var(--brand2);color:white;font-weight:700;box-shadow:0 2px 5px rgba(37,99,235,.16);transition:transform .15s,filter .15s}
+button:hover{filter:brightness(.96);transform:translateY(-1px)}
+button:focus-visible,a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+button.secondary{background:#e9eef6;color:#263a58;box-shadow:none;border:1px solid #dce4ef}
+small{color:var(--muted)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th{background:#f5f8fc;color:#52627a;font-size:11px;text-transform:uppercase;letter-spacing:.045em;font-weight:750}
+td,th{text-align:left;padding:12px 13px;border-bottom:1px solid #edf1f6;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.ok{color:#087b48;font-weight:650}.bad{color:#b42318;font-weight:650}
+#created{overflow-wrap:anywhere}
+#logout{white-space:nowrap}
+@media(max-width:640px){
+ .wrap{padding:13px}
+ .fixzy-brand{align-items:center}
+ .nav{gap:5px;padding:7px}
+ .nav a{padding:8px 9px;font-size:12px}
+ .panel{border-radius:13px;margin:11px 0}
+ .row>*{max-width:100%}
+ .row input,.row select{flex:1 1 150px}
+ table{min-width:620px}
+ section.panel:has(table){overflow-x:auto}
+ td,th{padding:10px}
+}
+
+</style>
+</head>
 <body>
 <main class="wrap">
   <h1 class="fixzy-brand"><img src="assets-fixzy-mark.png" alt="FIXZY"><span>PARTS HUB · Super Admin</span></h1>
