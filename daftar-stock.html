@@ -26,15 +26,26 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 </nav>
 <h1>Daftar Stok</h1>
 <div class="panel">
- <div class="toolbar"><h2>Daftar stok gabungan</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary small" id="exportExcel">Backup Excel</button><button class="btn secondary small" id="exportPdf">Backup PDF</button><input id="search" placeholder="Cari nama atau kategori…"><select id="categoryFilter" style="max-width:220px;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff"><option value="">Semua kategori</option></select></div></div>
+ <div class="toolbar"><h2>Daftar stok gabungan</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn hidden" id="openImportBtn" type="button" data-admin-only>Impor Produk</button><button class="btn secondary" id="backupExcelBtn" type="button">Backup Excel</button><button class="btn secondary" id="backupPdfBtn" type="button">Backup PDF</button><input id="search" placeholder="Cari nama atau kategori…"><select id="categoryFilter" style="max-width:220px;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff"><option value="">Semua kategori</option></select></div></div>
  <div class="table-wrap"><table><thead><tr><th>Nama barang</th><th>Kategori</th><th class="num">Masuk</th><th class="num">Terjual</th><th class="num">Sisa</th><th class="num">Harga</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
  <p class="hint">Admin dapat mengedit data barang. Owner dapat mencatat barang terjual langsung dari daftar.</p>
 </div>
+<section id="importPanel" class="panel hidden" style="margin-top:15px;border:2px solid #b9cdfd">
+ <div class="toolbar"><h2>Impor Produk dari Excel</h2><button type="button" class="btn secondary" id="closeImportBtn">Tutup</button></div>
+ <p class="hint">Pilih Owner terlebih dahulu. Kolom yang dikenali: Nama Produk/Nama, Kategori, Harga/Harga Jual, dan Stok/Sisa Stok. Harga modal tidak diperlukan.</p>
+ <div class="field"><label for="importOwner">Owner tujuan</label><select id="importOwner"></select></div>
+ <div class="field"><label for="importFile">File Excel (.xlsx, .xls) atau CSV</label><input id="importFile" type="file" accept=".xlsx,.xls,.csv"></div>
+ <div id="importStatus" class="notice hidden"></div>
+ <div id="importPreview" class="table-wrap"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="runImportBtn" disabled>Impor Produk</button><button type="button" class="btn secondary" id="clearImportBtn">Bersihkan</button></div>
+ <p class="hint">Produk yang sudah ada akan diperbarui harganya tanpa menambah stok. Produk baru akan dibuat dengan stok awal (totalIn).</p>
+</section>
 <div class="footer">PARTS HUB • Internal Admin & Owner</div></main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,updateProfile} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,onSnapshot,runTransaction,serverTimestamp,query,orderBy,where,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,onSnapshot,runTransaction,serverTimestamp,query,orderBy,where,writeBatch} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const firebaseConfig={apiKey:"AIzaSyCkGpcdbzp87NY0NsdP3fD08rxVqlBuIOg",authDomain:"konsinyasi-aa1d3.firebaseapp.com",projectId:"konsinyasi-aa1d3",storageBucket:"konsinyasi-aa1d3.firebasestorage.app",messagingSenderId:"556026649011",appId:"1:556026649011:web:008e70ddd57e66c3cb93c6"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
@@ -52,6 +63,20 @@ function ownerData(){return {adminId:currentRole==='admin'?currentUser.uid:curre
 function totals(){const arr=Object.values(items),sold=logs.filter(x=>x.type==='out'||x.type==='receivable_payment').reduce((s,x)=>s+(Number(x.value)||0),0),withdrawn=withdrawals.filter(x=>x.status==='approved').reduce((s,x)=>s+(Number(x.amount)||0),0),pending=withdrawals.filter(x=>x.status==='pending').reduce((s,x)=>s+(Number(x.amount)||0),0);return{inn:arr.reduce((s,x)=>s+(x.totalIn||0),0),out:arr.reduce((s,x)=>s+(x.totalOut||0),0),stock:arr.reduce((s,x)=>s+(x.totalIn||0)-(x.totalOut||0),0),types:arr.length,sold,withdrawn,pending,available:sold-withdrawn-pending}}
 function layout(){const badge=$('userBadge');if(badge)badge.textContent=(currentRole==='admin'?'ADMIN':'OWNER')+' · '+(currentUser?.email||'');const logout=$('logoutBtn');if(logout)logout.onclick=()=>signOut(auth);document.querySelectorAll('[data-admin-only]').forEach(el=>el.classList.toggle('hidden',currentRole!=='admin'));document.querySelectorAll('[data-owner-only]').forEach(el=>el.classList.toggle('hidden',currentRole!=='owner'));document.querySelectorAll('[data-active]').forEach(el=>el.classList.toggle('active',el.dataset.active===location.pathname.split('/').pop()))}
 function guard(){onAuthStateChanged(auth,async user=>{if(!user){location.href='login.html';return}currentUser=user;try{const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists())throw new Error('Profil peran belum dibuat di users/'+user.uid);currentProfile=snap.data();currentRole=currentProfile.role;if(!['admin','owner'].includes(currentRole))throw new Error('Role akun tidak valid.');if(currentProfile.status==='disabled')throw new Error('Akun dinonaktifkan.');layout();document.body.classList.add('auth-ready');if(currentRole==='admin'){await setupOwnerScope();if(!selectedOwnerId){window.dispatchEvent(new Event('partsdata'));window.dispatchEvent(new Event('partsauth'));return}}startData();window.dispatchEvent(new Event('partsauth'))}catch(err){alert(err.message);await signOut(auth);location.href='login.html'}})}
+
+
+let importRows=[];
+function showImportStatus(message,kind='info'){const el=$('importStatus');el.textContent=message;el.classList.remove('hidden');el.style.background=kind==='error'?'#fff0f0':'#edf4ff';el.style.borderColor=kind==='error'?'#f2bcbc':'#cbdaf8'}
+function resetImport(){importRows=[];$('importFile').value='';$('importPreview').innerHTML='';$('runImportBtn').disabled=true;$('importStatus').classList.add('hidden')}
+function headerKey(v){return String(v??'').toLowerCase().replace(/[ _-]+/g,'').replace(/[^a-z0-9]/g,'')}
+function mapImportRow(row){const entries=Object.entries(row),find=(keys)=>{const hit=entries.find(([k])=>keys.includes(headerKey(k)));return hit?hit[1]:''};const name=String(find(['namaproduk','namabarang','nama','product','productname'])??'').trim();const category=String(find(['kategori','category'])??'Tanpa kategori').trim()||'Tanpa kategori';const priceRaw=find(['harga','hargajual','hargajualrp','hargasatuan','hargasatuanrp','price','sellingprice']);const stockRaw=find(['stok','stokmasuk','sisastok','stock','quantity','qty','totalin']);const price=priceRaw===''?0:Number(String(priceRaw).replace(/[^0-9,.-]/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.'));const stock=Number(String(stockRaw).replace(/[^0-9,.-]/g,''));return{name,category,price:Number.isFinite(price)?price:NaN,stock:Number.isFinite(stock)?stock:NaN}}
+function renderImportPreview(){const valid=importRows.filter(x=>x.valid);$('importPreview').innerHTML=`<p><b>${valid.length}</b> baris valid dari ${importRows.length} baris.</p><table><thead><tr><th>Nama</th><th>Kategori</th><th>Stok awal</th><th>Harga</th><th>Status</th></tr></thead><tbody>${importRows.slice(0,100).map(x=>`<tr><td>${esc(x.name||'—')}</td><td>${esc(x.category||'—')}</td><td>${Number.isFinite(x.stock)?fmt(x.stock):'—'}</td><td>${Number.isFinite(x.price)?rupiah(x.price):'—'}</td><td>${x.valid?'<span class="green">Valid</span>':'<span class="red">Periksa data</span>'}</td></tr>`).join('')}</tbody></table>${importRows.length>100?'<p class="hint">Pratinjau dibatasi 100 baris pertama.</p>':''}`;$('runImportBtn').disabled=!(valid.length>0&&$('importOwner').value)}
+$('openImportBtn').addEventListener('click',()=>{if(currentRole!=='admin')return;const panel=$('importPanel'),sel=$('importOwner');sel.innerHTML=ownerOptions.map(o=>`<option value="${esc(o.id)}">${esc(o.name||o.storeName||o.email||o.id)}</option>`).join('');sel.value=selectedOwnerId||ownerOptions[0]?.id||'';panel.classList.toggle('hidden');resetImport()});
+$('closeImportBtn').addEventListener('click',()=>$('importPanel').classList.add('hidden'));
+$('clearImportBtn').addEventListener('click',resetImport);
+$('importOwner').addEventListener('change',()=>{$('runImportBtn').disabled=!importRows.some(x=>x.valid)||!$('importOwner').value});
+$('importFile').addEventListener('change',async e=>{importRows=[];$('importPreview').innerHTML='';$('runImportBtn').disabled=true;$('importStatus').classList.add('hidden');const file=e.target.files?.[0];if(!file)return;if(!window.XLSX){showImportStatus('Pustaka pembaca Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.','error');return}try{const data=await file.arrayBuffer(),wb=XLSX.read(data,{type:'array'});const sheetName=wb.SheetNames.find(n=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});const h=(rows[0]||[]).map(headerKey);return h.includes('namabarang')&&h.includes('sisastok')&&h.includes('hargajualrp')})||wb.SheetNames.find(n=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});const h=(rows[0]||[]).map(headerKey);return h.includes('namabarang')&&h.includes('sisastok')})||wb.SheetNames.find(n=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});const h=(rows[0]||[]).map(headerKey);return h.includes('namaproduk')&&h.some(k=>['stok','sisastok','stokmasuk'].includes(k))})||wb.SheetNames[0];const ws=wb.Sheets[sheetName],raw=XLSX.utils.sheet_to_json(ws,{defval:''});importRows=raw.map(r=>{const x=mapImportRow(r);x.valid=!!x.name&&Number.isInteger(x.stock)&&x.stock>=0&&Number.isFinite(x.price)&&x.price>=0;return x}).filter(x=>x.name);if(!importRows.length)throw new Error('Tidak ada baris produk pada sheet yang dikenali.');renderImportPreview();showImportStatus(`Sheet dibaca: ${sheetName}. Periksa pratinjau. Pilih Owner tujuan sebelum menekan Impor.`)}catch(err){showImportStatus('File tidak dapat dibaca: '+err.message,'error')}});
+$('runImportBtn').addEventListener('click',async()=>{if(currentRole!=='admin')return alert('Hanya Admin yang dapat mengimpor produk.');const ownerId=$('importOwner').value;if(!ownerId)return alert('Pilih Owner tujuan.');const rows=importRows.filter(x=>x.valid);if(!rows.length)return;const btn=$('runImportBtn');btn.disabled=true;try{const existingSnap=await getDocs(query(collection(db,'products'),where('adminId','==',currentUser.uid),where('ownerId','==',ownerId)));const existing=new Map(existingSnap.docs.map(d=>[norm(d.data().name),d]));const unique=[],seen=new Set(),priceUpdates=[];for(const r of rows){const key=norm(r.name);if(seen.has(key))continue;seen.add(key);if(existing.has(key)){const d=existing.get(key);const oldPrice=Number(d.data().price||0);if(r.price>0&&oldPrice!==r.price)priceUpdates.push({ref:d.ref,price:r.price})}else unique.push(r)}if(!unique.length&&!priceUpdates.length){showImportStatus('Tidak ada perubahan. Semua produk sudah ada dan harganya sama; stok tidak ditambahkan ulang.');return}for(let i=0;i<priceUpdates.length;i+=400){const batch=writeBatch(db);for(const p of priceUpdates.slice(i,i+400))batch.update(p.ref,{price:p.price,updatedAt:serverTimestamp()});await batch.commit()}let imported=0;for(let i=0;i<unique.length;i+=400){const chunk=unique.slice(i,i+400);const batch=writeBatch(db);for(const r of chunk){const ref=doc(collection(db,'products'));batch.set(ref,{adminId:currentUser.uid,ownerId,name:r.name,category:r.category,price:r.price,totalIn:r.stock,totalOut:0,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});batch.set(doc(collection(db,'activity')),{adminId:currentUser.uid,ownerId,type:'product_import',name:r.name,category:r.category,qty:r.stock,value:0,byRole:'admin',byName:currentUser.email,byUid:currentUser.uid,at:serverTimestamp()})}await batch.commit();imported+=chunk.length}resetImport();showImportStatus(`Selesai. ${imported} produk baru diimpor dan ${priceUpdates.length} harga produk lama diperbarui. Stok produk lama tidak ditambah ulang.`);startData()}catch(err){showImportStatus('Impor gagal: '+err.message,'error');btn.disabled=false}});
 
 guard();
 function refreshCategories(){
@@ -71,10 +96,33 @@ function render(){
   return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(category)}</td><td class="num">${fmt(x.totalIn||0)}</td><td class="num">${fmt(x.totalOut||0)}</td><td class="num">${fmt(remain)}</td><td class="num">${rupiah(x.price||0)}</td><td>${action}</td></tr>`;
  }).join('')||'<tr><td colspan="7" class="empty">Belum ada produk yang cocok.</td></tr>';
 }
+function backupRows(){
+ const rows=Object.values(items).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'id'));
+ return rows.map(x=>({Nama:x.name||'',Kategori:x.category||'Tanpa kategori','Stok Masuk':Number(x.totalIn)||0,'Terjual':Number(x.totalOut)||0,'Sisa Stok':(Number(x.totalIn)||0)-(Number(x.totalOut)||0),'Harga Jual (Rp)':Number(x.price)||0,'Nilai Sisa (Rp)':((Number(x.totalIn)||0)-(Number(x.totalOut)||0))*(Number(x.price)||0)}));
+}
+$('backupExcelBtn').addEventListener('click',()=>{
+ if(!window.XLSX)return alert('Pustaka Excel belum termuat. Periksa koneksi internet lalu muat ulang.');
+ const data=backupRows();if(!data.length)return alert('Belum ada produk untuk dicadangkan.');
+ const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();
+ ws['!cols']=[{wch:30},{wch:20},{wch:14},{wch:12},{wch:14},{wch:18},{wch:20}];
+ XLSX.utils.book_append_sheet(wb,ws,'Backup Stok');
+ const owner=currentRole==='owner'?(currentProfile.storeName||currentProfile.name||'Owner'):(ownerOptions.find(o=>o.uid===selectedOwnerId)?.name||'Owner');
+ const safe=String(owner).replace(/[^a-z0-9_-]+/gi,'_');
+ XLSX.writeFile(wb,`BACKUP_PARTS_HUB_${safe}_${new Date().toISOString().slice(0,10)}.xlsx`);
+});
+$('backupPdfBtn').addEventListener('click',()=>{
+ const data=backupRows();if(!data.length)return alert('Belum ada produk untuk dicadangkan.');
+ const owner=currentRole==='owner'?(currentProfile.storeName||currentProfile.name||'Owner'):(ownerOptions.find(o=>o.uid===selectedOwnerId)?.name||'Owner');
+ const w=window.open('','_blank');if(!w)return alert('Popup diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.');
+ const body=data.map(x=>`<tr><td>${esc(x.Nama)}</td><td>${esc(x.Kategori)}</td><td class="n">${fmt(x['Stok Masuk'])}</td><td class="n">${fmt(x.Terjual)}</td><td class="n">${fmt(x['Sisa Stok'])}</td><td class="n">${rupiah(x['Harga Jual (Rp)'])}</td><td class="n">${rupiah(x['Nilai Sisa (Rp)'])}</td></tr>`).join('');
+ w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Backup Stok PARTS HUB</title><style>body{font:12px Arial,sans-serif;color:#172033;padding:20px}h1{font-size:20px}p{color:#555}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:6px;text-align:left}th{background:#eef2f7}.n{text-align:right}@page{size:A4 landscape;margin:12mm}@media print{button{display:none}}</style></head><body><h1>Backup Daftar Stok — PARTS HUB</h1><p>Owner: ${esc(owner)} | Dicadangkan: ${new Date().toLocaleString('id-ID')}</p><table><thead><tr><th>Nama</th><th>Kategori</th><th>Masuk</th><th>Terjual</th><th>Sisa</th><th>Harga Jual</th><th>Nilai Sisa</th></tr></thead><tbody>${body}</tbody></table><p>Total produk: ${data.length}</p><button onclick="window.print()">Cetak / Simpan PDF</button><script>window.onload=()=>window.print()<\/script></body></html>`);
+ w.document.close();
+});
 $('search').addEventListener('input',render);
 $('categoryFilter').addEventListener('change',render);
 $('rows').addEventListener('click',async e=>{
  const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]'),sold=e.target.closest('[data-sold]');
+ if(del){if(window.partsRole!=='admin')return;const item=items[del.dataset.delete];if(!item)return;if(!confirm(`Hapus produk "${item.name}"? Tindakan ini tidak bisa dibatalkan.`))return;try{await deleteDoc(doc(db,'products',item.id));await addDoc(collection(db,'activity'),{...ownerData(),type:'product_delete',name:item.name,category:item.category||'Tanpa kategori',byRole:'admin',byName:currentUser.email,byUid:currentUser.uid,at:serverTimestamp()});alert('Produk berhasil dihapus.')}catch(err){alert('Gagal menghapus produk: '+err.message)}return;}
  if(edit){
   if(window.partsRole!=='admin')return;
   const item=items[edit.dataset.edit];if(!item)return;
@@ -88,16 +136,6 @@ $('rows').addEventListener('click',async e=>{
    await addDoc(collection(db,'activity'),{...ownerData(),type:'product_edit',name:newName,category:newCategory,byRole:'admin',byName:currentUser.email,byUid:currentUser.uid,at:serverTimestamp()});
    alert('Data barang berhasil diperbarui.');
   }catch(err){alert('Gagal mengedit: '+err.message)}
- }
- if(del){
-  if(window.partsRole!=='admin')return;
-  const item=items[del.dataset.delete];if(!item)return;
-  if(!confirm(`Hapus produk "${item.name}"? Tindakan ini tidak dapat dibatalkan.`))return;
-  try{
-   await deleteDoc(doc(db,'products',item.id));
-   await addDoc(collection(db,'activity'),{...ownerData(),type:'product_delete',name:item.name,category:item.category||'Tanpa kategori',byRole:'admin',byName:currentUser.email,byUid:currentUser.uid,at:serverTimestamp()});
-   alert('Produk berhasil dihapus.');
-  }catch(err){alert('Gagal menghapus produk: '+err.message)}
  }
  if(sold){
   if(window.partsRole!=='owner')return;
@@ -115,28 +153,6 @@ $('rows').addEventListener('click',async e=>{
    alert('Penjualan '+qty+' pcs berhasil dicatat.');
   }catch(err){alert('Gagal mencatat penjualan: '+err.message)}
  }
-});
-function exportRows(){
- return Object.values(items).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'id')).map(x=>({
-  'Nama Barang':x.name||'',Kategori:x.category||'Tanpa kategori','Stok Masuk':Number(x.totalIn)||0,
-  Terjual:Number(x.totalOut)||0,Sisa:(Number(x.totalIn)||0)-(Number(x.totalOut)||0),'Harga (Rp)':Number(x.price)||0
- }));
-}
-$('exportExcel').addEventListener('click',async()=>{
- try{
-  const rows=exportRows();if(!rows.length)return alert('Tidak ada data stok untuk dibackup.');
-  const mod=await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
-  const ws=mod.utils.json_to_sheet(rows),wb=mod.utils.book_new();
-  mod.utils.book_append_sheet(wb,ws,'Daftar Stok');
-  mod.writeFile(wb,`backup-stok-parts-hub-${new Date().toISOString().slice(0,10)}.xlsx`);
- }catch(err){alert('Gagal membuat backup Excel: '+err.message)}
-});
-$('exportPdf').addEventListener('click',()=>{
- const rows=exportRows();if(!rows.length)return alert('Tidak ada data stok untuk dibackup.');
- const w=window.open('','_blank');if(!w)return alert('Izinkan pop-up browser untuk membuat PDF.');
- const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Backup Daftar Stok PARTS HUB</title><style>body{font:12px Arial,sans-serif;padding:24px;color:#172033}h1{font-size:20px}p{color:#555}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ccd4df;padding:7px;text-align:left}th{background:#eef2f8}</style></head><body><h1>Backup Daftar Stok — PARTS HUB</h1><p>Dicetak: ${new Date().toLocaleString('id-ID')}</p><table><thead><tr><th>Nama Barang</th><th>Kategori</th><th>Masuk</th><th>Terjual</th><th>Sisa</th><th>Harga (Rp)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escHtml(r['Nama Barang'])}</td><td>${escHtml(r.Kategori)}</td><td>${r['Stok Masuk']}</td><td>${r.Terjual}</td><td>${r.Sisa}</td><td>${r['Harga (Rp)'].toLocaleString('id-ID')}</td></tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
- w.document.close();
 });
 window.addEventListener('partsdata',()=>{refreshCategories();render()});
 window.addEventListener('partsauth',()=>{window.partsRole=document.getElementById('userBadge').textContent.startsWith('ADMIN')?'admin':'owner';refreshCategories();render()});
