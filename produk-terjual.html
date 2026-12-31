@@ -1,0 +1,76 @@
+<!doctype html><html lang="id"><head>
+<style>body{visibility:hidden}body.auth-ready{visibility:visible}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Produk Terjual — PARTS HUB</title><style>
+
+:root{--navy:#101d35;--blue:#2563eb;--bg:#f4f7fb;--ink:#172033;--muted:#68758b;--line:#e4eaf2;--green:#16845b;--red:#c24141;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}.shell{max-width:1180px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:16px 20px;border-radius:16px}
+.brand{font-size:21px;font-weight:800}.sub{font-size:12px;color:#b9c6dc}.userbox{display:flex;align-items:center;gap:10px;font-size:12px;color:#d5deed}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.nav a{background:#fff;border:1px solid var(--line);padding:9px 13px;border-radius:10px;font-size:13px;font-weight:650}.nav a.active{background:#eaf0ff;border-color:#b9cdfd;color:#214da0}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:15px 0}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:25px;font-weight:750;margin-top:5px}.layout{display:grid;grid-template-columns:1fr 2fr;gap:15px}
+h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hint{font-size:12px;color:var(--muted)}.field{margin:11px 0}.field label{display:block;font-size:12px;font-weight:650;color:#536078;margin-bottom:6px}.field input,.field select,.toolbar input{width:100%;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff}
+.btn{border:0;background:var(--blue);color:white;font-weight:700;border-radius:9px;padding:10px 13px;cursor:pointer}.btn:disabled{opacity:.5}.btn.secondary{background:#eaf0fb;color:#244579}.btn.danger{background:#fff0f0;color:var(--red)}.btn.small{padding:6px 9px;font-size:12px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase}.num{text-align:right}.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;background:#edf4ff;color:#2455a0}.green{color:var(--green);font-weight:700}.red{color:var(--red);font-weight:700}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.toolbar input{max-width:280px}.notice{margin:14px 0;padding:12px 15px;border:1px solid #cbdaf8;background:#edf4ff;border-radius:12px;color:#254579;font-size:13px}.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}.actions{display:flex;gap:6px}.split{display:grid;grid-template-columns:1fr 1fr;gap:15px}.list-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.footer{text-align:center;color:var(--muted);font-size:11px;margin:20px 0}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout,.split{grid-template-columns:1fr}.shell{padding:12px}.top{align-items:flex-start;flex-direction:column}.toolbar{align-items:flex-start;flex-direction:column}.toolbar input{max-width:none}}
+@media(max-width:420px){.grid{gap:8px}.card{padding:12px}.metric{font-size:20px}}
+
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101d35"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PARTS HUB"><link rel="apple-touch-icon" href="./icon-192.png"><style>
+body{font-family:Arial,sans-serif;background:#f4f7fb;color:#172033;margin:0;padding:18px}
+header,.nav,main{max-width:1100px;margin:0 auto}.brand{font-size:22px;font-weight:800;color:#14284a}.sub,.hint{color:#68758a;font-size:13px}.top{display:flex;justify-content:space-between;align-items:center;margin:12px 0}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.nav a{padding:9px 12px;background:white;border:1px solid #dce4ef;border-radius:9px;color:#243650;text-decoration:none;font-size:13px}.nav a[href="daftar-stock.html"]{font-weight:bold}.panel,.card{background:white;border:1px solid #dce4ef;border-radius:12px;padding:15px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.card small{display:block;color:#68758a}.card strong{display:block;font-size:20px;margin-top:8px}.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:14px}.filters label{display:grid;gap:5px;font-size:12px;font-weight:700}.filters input,.filters select{padding:9px;border:1px solid #cbd5e1;border-radius:8px}.search{flex:1;min-width:160px}.btn{padding:9px 13px;border:0;border-radius:8px;background:#1e40af;color:white;cursor:pointer}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e5eaf1;white-space:nowrap}th{background:#f8fafc}.pill{padding:4px 8px;border-radius:20px;font-size:11px}.green{background:#dcfce7;color:#166534}.amber{background:#fef3c7;color:#92400e}.empty{text-align:center;color:#64748b;padding:25px}body:not(.auth-ready){visibility:hidden}@media(max-width:650px){body{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card strong{font-size:17px}}
+</style></head>
+<body>
+<header><div class="brand">PARTS HUB</div><div class="sub">SISTEM KONTROL KONSINYASI SPAREPART HP</div><div class="top"><span id="userBadge">Memuat akun…</span><button id="logoutBtn" class="btn">Keluar</button></div></header>
+<nav class="nav"><a href="index.html">Beranda</a><a href="daftar-stock.html">Daftar Stok</a><a href="input-stock.html">Input Stok</a><a href="ringkasan.html">Ringkasan</a><a href="keuangan.html">Keuangan</a><a href="piutang.html">Piutang & Tempo</a></nav>
+<main>
+<h1>Rincian Produk Terjual</h1><p class="hint" id="scopeText">Memuat transaksi penjualan…</p>
+<section class="cards">
+<div class="card"><small>Total produk terjual</small><strong id="totalQty">0 pcs</strong></div>
+<div class="card"><small>Nilai penjualan</small><strong id="totalValue">Rp0</strong></div>
+<div class="card"><small>Transaksi tunai</small><strong id="cashCount">0</strong></div>
+<div class="card"><small>Transaksi tempo</small><strong id="tempoCount">0</strong></div>
+</section>
+<section class="panel">
+<div class="filters">
+<label>Dari tanggal<input type="date" id="fromDate"></label>
+<label>Sampai tanggal<input type="date" id="toDate"></label>
+<label>Jenis pembayaran<select id="paymentFilter"><option value="all">Semua</option><option value="tunai">Tunai</option><option value="tempo">Tempo</option></select></label>
+<label class="search">Cari produk<input id="search" type="search" placeholder="Nama produk…"></label>
+<button id="reset" class="btn">Reset filter</button>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Harga satuan</th><th>Total</th><th>Pembayaran</th><th>Owner</th></tr></thead><tbody id="rows"><tr><td colspan="7">Memuat…</td></tr></tbody></table></div>
+</section>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,collection,doc,getDoc,getDocs,query,where} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const firebaseConfig={apiKey:"AIzaSyCkGpcdbzp87NY0NsdP3fD08rxVqlBuIOg",authDomain:"konsinyasi-aa1d3.firebaseapp.com",projectId:"konsinyasi-aa1d3",storageBucket:"konsinyasi-aa1d3.firebasestorage.app",messagingSenderId:"556026649011",appId:"1:556026649011:web:008e70ddd57e66c3cb93c6"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('id-ID').format(Number(n)||0),rp=n=>'Rp'+fmt(n),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let user,profile,role,owners=[],selected='__all__',sales=[];
+const dateOf=v=>v?.toDate?v.toDate():v?.seconds?new Date(v.seconds*1000):v?new Date(v):null;
+const dateText=v=>{const d=dateOf(v);return d&&!isNaN(d)?d.toLocaleDateString('id-ID'):'—'};
+function layout(){ $('userBadge').textContent=(role==='admin'?'ADMIN':'OWNER')+' · '+(user.email||'');$('logoutBtn').onclick=()=>signOut(auth); }
+async function load(){
+ const adminId=role==='admin'?user.uid:profile.adminId;
+ const aq=role==='owner'?query(collection(db,'activity'),where('adminId','==',adminId),where('ownerId','==',user.uid),where('type','==','out')):query(collection(db,'activity'),where('adminId','==',adminId),where('type','==','out'));
+ const rs=await getDocs(aq);let logs=rs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>role==='owner'||selected==='__all__'||x.ownerId===selected);
+ const tempoQ=role==='owner'?query(collection(db,'receivables'),where('adminId','==',adminId),where('ownerId','==',user.uid)):query(collection(db,'receivables'),where('adminId','==',adminId));
+ const tr=await getDocs(tempoQ);let bills=tr.docs.map(d=>({id:d.id,...d.data()})).filter(x=>role==='owner'||selected==='__all__'||x.ownerId===selected);
+ sales=[];
+ logs.forEach(x=>{if(x.paymentType==='tempo')return;const qty=Number(x.qty)||0,unit=Number(x.unitPrice)||(qty?Number(x.value||0)/qty:0);sales.push({id:x.id,date:x.at,name:x.name||'Produk',qty,unit,total:Number(x.value)||qty*unit,type:'tunai',ownerId:x.ownerId})});
+ bills.forEach(b=>{const at=b.createdAt; (Array.isArray(b.items)?b.items:[]).forEach((it,i)=>{const qty=Number(it.qty)||0,unit=Number(it.consumerUnitPrice)||((Number(it.adminUnitPrice)||0)+(Number(it.ownerTempoExtra)||0));sales.push({id:b.id+'_'+i,date:at,name:it.productName||b.productName||'Produk',qty,unit,total:qty*unit,type:'tempo',ownerId:b.ownerId})})});
+ if(role==='admin'){const uq=await getDocs(query(collection(db,'users'),where('adminId','==',user.uid),where('role','==','owner')));owners=uq.docs.map(d=>({id:d.id,...d.data()}));}
+ render();
+}
+function render(){
+ const from=$('fromDate').value,to=$('toDate').value,kind=$('paymentFilter').value,q=$('search').value.trim().toLowerCase();
+ const rows=sales.filter(x=>{const d=dateOf(x.date),day=d&&!isNaN(d)?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';return(!from||day>=from)&&(!to||day<=to)&&(kind==='all'||x.type===kind)&&x.name.toLowerCase().includes(q)}).sort((a,b)=>(dateOf(b.date)?.getTime()||0)-(dateOf(a.date)?.getTime()||0));
+ $('totalQty').textContent=fmt(rows.reduce((n,x)=>n+x.qty,0))+' pcs';$('totalValue').textContent=rp(rows.reduce((n,x)=>n+x.total,0));$('cashCount').textContent=fmt(rows.filter(x=>x.type==='tunai').length);$('tempoCount').textContent=fmt(rows.filter(x=>x.type==='tempo').length);
+ $('rows').innerHTML=rows.length?rows.map(x=>`<tr><td>${dateText(x.date)}</td><td><b>${esc(x.name)}</b></td><td>${fmt(x.qty)} pcs</td><td>${rp(x.unit)}</td><td>${rp(x.total)}</td><td><span class="pill ${x.type==='tempo'?'amber':'green'}">${x.type==='tempo'?'Tempo':'Tunai'}</span></td><td>${esc(owners.find(o=>o.id===x.ownerId)?.name||owners.find(o=>o.id===x.ownerId)?.storeName||'—')}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Tidak ada data penjualan sesuai filter.</td></tr>';
+}
+['fromDate','toDate','paymentFilter','search'].forEach(id=>$(id).addEventListener('input',render));$('reset').onclick=()=>{$('fromDate').value='';$('toDate').value='';$('paymentFilter').value='all';$('search').value='';render()};
+onAuthStateChanged(auth,async u=>{if(!u){location.href='login.html';return}user=u;try{const p=await getDoc(doc(db,'users',u.uid));if(!p.exists())throw Error('Profil pengguna tidak ditemukan.');profile=p.data();role=profile.role;if(!['admin','owner'].includes(role)||profile.status==='disabled')throw Error('Akun tidak memiliki akses.');layout();document.body.classList.add('auth-ready');if(role==='admin'){const nav=document.querySelector('.nav'),wrap=document.createElement('div');wrap.style.cssText='margin:12px 0;padding:10px;background:#fff;border:1px solid #dce4ef;border-radius:10px';wrap.innerHTML='<label>Data Owner: <select id="ownerScope"><option value="__all__">Semua Owner</option></select></label>';nav.after(wrap);await loadOwners();$('ownerScope').onchange=()=>{selected=$('ownerScope').value;load().catch(showError)}}await load()}catch(e){alert('Gagal memuat produk terjual: '+e.message);console.error(e)}});
+async function loadOwners(){const r=await getDocs(query(collection(db,'users'),where('adminId','==',user.uid),where('role','==','owner')));owners=r.docs.map(d=>({id:d.id,...d.data()}));$('ownerScope').innerHTML='<option value="__all__">Semua Owner</option>'+owners.map(o=>`<option value="${esc(o.id)}">${esc(o.name||o.storeName||o.email||o.id)}</option>`).join('')}
+function showError(e){console.error(e);alert('Gagal memuat data: '+e.message)}
+</script></body></html>
