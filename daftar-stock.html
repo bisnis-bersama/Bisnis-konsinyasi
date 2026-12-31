@@ -26,7 +26,7 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 </nav>
 <h1>Daftar Stok</h1>
 <div class="panel">
- <div class="toolbar"><h2>Daftar stok gabungan</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn hidden" id="openImportBtn" type="button" data-admin-only>Impor Produk</button><button class="btn secondary" id="backupExcelBtn" type="button">Backup Excel</button><button class="btn secondary" id="backupPdfBtn" type="button">Backup PDF</button><input id="search" placeholder="Cari nama atau kategori…"><select id="categoryFilter" style="max-width:220px;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff"><option value="">Semua kategori</option></select></div></div>
+ <div class="toolbar"><h2>Daftar stok gabungan</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn hidden" id="openImportBtn" type="button" data-admin-only>Impor Produk</button><button class="btn secondary" id="backupExcelBtn" type="button">Backup Excel</button><button class="btn secondary" id="backupPdfBtn" type="button">Backup PDF</button><input id="search" placeholder="Cari nama atau kategori…"><select id="categoryFilter" style="max-width:220px;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff"><option value="">Semua kategori</option></select><select id="saleTypeFilter" aria-label="Filter jenis penjualan" style="max-width:220px;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff"><option value="">Semua jenis penjualan</option><option value="tunai">Terjual tunai</option><option value="tempo">Terjual tempo</option></select></div></div>
  <div class="table-wrap"><table><thead><tr><th>Nama barang</th><th>Kategori</th><th class="num">Masuk</th><th class="num">Terjual</th><th class="num">Sisa</th><th class="num">Harga</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
  <p class="hint">Admin dapat mengedit data barang. Owner dapat mencatat barang terjual langsung dari daftar.</p>
 </div>
@@ -86,8 +86,9 @@ function refreshCategories(){
  if(cats.includes(current))select.value=current;
 }
 function render(){
- const q=norm($('search').value),cat=$('categoryFilter').value,role=window.partsRole;
- const rows=Object.values(items).filter(x=>(norm(x.name).includes(q)||norm(x.category||'Tanpa kategori').includes(q))&&(!cat||(x.category||'Tanpa kategori')===cat)).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+ const q=norm($('search').value),cat=$('categoryFilter').value,saleType=$('saleTypeFilter').value,role=window.partsRole;
+ const soldLogs=logs.filter(x=>x.type==='out');
+ const rows=Object.values(items).filter(x=>{const name=norm(x.name);const productSales=soldLogs.filter(a=>norm(a.name)===name);const typeMatch=!saleType||productSales.some(a=>(String(a.paymentType||'tunai').toLowerCase()==='tempo'?'tempo':'tunai')===saleType);return (norm(x.name).includes(q)||norm(x.category||'Tanpa kategori').includes(q))&&(!cat||(x.category||'Tanpa kategori')===cat)&&typeMatch;}).sort((a,b)=>a.name.localeCompare(b.name,'id'));
  $('rows').innerHTML=rows.map(x=>{
   const remain=(x.totalIn||0)-(x.totalOut||0),category=x.category||'Tanpa kategori';
   let action='—';
@@ -120,6 +121,7 @@ $('backupPdfBtn').addEventListener('click',()=>{
 });
 $('search').addEventListener('input',render);
 $('categoryFilter').addEventListener('change',render);
+$('saleTypeFilter').addEventListener('change',render);
 $('rows').addEventListener('click',async e=>{
  const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]'),sold=e.target.closest('[data-sold]');
  if(del){if(window.partsRole!=='admin')return;const item=items[del.dataset.delete];if(!item)return;if(!confirm(`Hapus produk "${item.name}"? Tindakan ini tidak bisa dibatalkan.`))return;try{await deleteDoc(doc(db,'products',item.id));await addDoc(collection(db,'activity'),{...ownerData(),type:'product_delete',name:item.name,category:item.category||'Tanpa kategori',byRole:'admin',byName:currentUser.email,byUid:currentUser.uid,at:serverTimestamp()});alert('Produk berhasil dihapus.')}catch(err){alert('Gagal menghapus produk: '+err.message)}return;}
