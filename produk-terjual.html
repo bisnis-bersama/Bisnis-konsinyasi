@@ -25,7 +25,7 @@ header,.nav,main{max-width:1100px;margin:0 auto}.brand{font-size:22px;font-weigh
 <h1>Rincian Produk Terjual</h1><p class="hint" id="scopeText">Memuat transaksi penjualan…</p>
 <section class="cards">
 <div class="card"><small>Total produk terjual</small><strong id="totalQty">0 pcs</strong></div>
-<div class="card"><small>Nilai penjualan</small><strong id="totalValue">Rp0</strong></div>
+<div class="card"><small id="valueLabel">Nilai penjualan</small><strong id="totalValue">Rp0</strong></div><div class="card" id="ownerProfitCard"><small>Laba Owner</small><strong id="ownerProfit">Rp0</strong></div>
 <div class="card"><small>Transaksi tunai</small><strong id="cashCount">0</strong></div>
 <div class="card"><small>Transaksi tempo</small><strong id="tempoCount">0</strong></div>
 </section>
@@ -37,7 +37,7 @@ header,.nav,main{max-width:1100px;margin:0 auto}.brand{font-size:22px;font-weigh
 <label class="search">Cari produk<input id="search" type="search" placeholder="Nama produk…"></label>
 <button id="reset" class="btn">Reset filter</button>
 </div>
-<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Harga satuan</th><th>Total</th><th>Pembayaran</th><th>Owner</th></tr></thead><tbody id="rows"><tr><td colspan="7">Memuat…</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th id="unitHead">Harga satuan</th><th id="totalHead">Total</th><th>Pembayaran</th><th>Owner</th></tr></thead><tbody id="rows"><tr><td colspan="7">Memuat…</td></tr></tbody></table></div>
 </section>
 </main>
 <script type="module">
@@ -58,16 +58,17 @@ async function load(){
  const tempoQ=role==='owner'?query(collection(db,'receivables'),where('adminId','==',adminId),where('ownerId','==',user.uid)):query(collection(db,'receivables'),where('adminId','==',adminId));
  const tr=await getDocs(tempoQ);let bills=tr.docs.map(d=>({id:d.id,...d.data()})).filter(x=>role==='owner'||selected==='__all__'||x.ownerId===selected);
  sales=[];
- logs.forEach(x=>{if(x.paymentType==='tempo')return;const qty=Number(x.qty)||0,unit=Number(x.unitPrice)||(qty?Number(x.value||0)/qty:0);sales.push({id:x.id,date:x.at,name:x.name||'Produk',qty,unit,total:Number(x.value)||qty*unit,type:'tunai',ownerId:x.ownerId})});
- bills.forEach(b=>{const at=b.createdAt; (Array.isArray(b.items)?b.items:[]).forEach((it,i)=>{const qty=Number(it.qty)||0,unit=Number(it.consumerUnitPrice)||((Number(it.adminUnitPrice)||0)+(Number(it.ownerTempoExtra)||0));sales.push({id:b.id+'_'+i,date:at,name:it.productName||b.productName||'Produk',qty,unit,total:qty*unit,type:'tempo',ownerId:b.ownerId})})});
+ logs.forEach(x=>{if(x.paymentType==='tempo')return;const qty=Number(x.qty)||0,unit=Number(x.unitPrice)||(qty?Number(x.value||0)/qty:0);sales.push({id:x.id,date:x.at,name:x.name||'Produk',qty,adminUnit:unit,consumerUnit:unit,adminTotal:qty*unit,consumerTotal:qty*unit,ownerProfit:0,type:'tunai',ownerId:x.ownerId})});
+ bills.forEach(b=>{const at=b.createdAt;(Array.isArray(b.items)?b.items:[]).forEach((it,i)=>{const qty=Number(it.qty)||0,adminUnit=Number(it.adminUnitPrice)||0,consumerUnit=Number(it.consumerUnitPrice)||(adminUnit+Number(it.ownerTempoExtra||0));sales.push({id:b.id+'_'+i,date:at,name:it.productName||b.productName||'Produk',qty,adminUnit,consumerUnit,adminTotal:qty*adminUnit,consumerTotal:qty*consumerUnit,ownerProfit:qty*Math.max(0,consumerUnit-adminUnit),type:'tempo',ownerId:b.ownerId})})});
  if(role==='admin'){const uq=await getDocs(query(collection(db,'users'),where('adminId','==',user.uid),where('role','==','owner')));owners=uq.docs.map(d=>({id:d.id,...d.data()}));}
  render();
 }
 function render(){
  const from=$('fromDate').value,to=$('toDate').value,kind=$('paymentFilter').value,q=$('search').value.trim().toLowerCase();
  const rows=sales.filter(x=>{const d=dateOf(x.date),day=d&&!isNaN(d)?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';return(!from||day>=from)&&(!to||day<=to)&&(kind==='all'||x.type===kind)&&x.name.toLowerCase().includes(q)}).sort((a,b)=>(dateOf(b.date)?.getTime()||0)-(dateOf(a.date)?.getTime()||0));
- $('totalQty').textContent=fmt(rows.reduce((n,x)=>n+x.qty,0))+' pcs';$('totalValue').textContent=rp(rows.reduce((n,x)=>n+x.total,0));$('cashCount').textContent=fmt(rows.filter(x=>x.type==='tunai').length);$('tempoCount').textContent=fmt(rows.filter(x=>x.type==='tempo').length);
- $('rows').innerHTML=rows.length?rows.map(x=>`<tr><td>${dateText(x.date)}</td><td><b>${esc(x.name)}</b></td><td>${fmt(x.qty)} pcs</td><td>${rp(x.unit)}</td><td>${rp(x.total)}</td><td><span class="pill ${x.type==='tempo'?'amber':'green'}">${x.type==='tempo'?'Tempo':'Tunai'}</span></td><td>${esc(owners.find(o=>o.id===x.ownerId)?.name||owners.find(o=>o.id===x.ownerId)?.storeName||'—')}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Tidak ada data penjualan sesuai filter.</td></tr>';
+ const adminView=role==='admin';const totalKey=adminView?'adminTotal':'consumerTotal',unitKey=adminView?'adminUnit':'consumerUnit';
+ $('totalQty').textContent=fmt(rows.reduce((n,x)=>n+x.qty,0))+' pcs';$('totalValue').textContent=rp(rows.reduce((n,x)=>n+x[totalKey],0));$('valueLabel').textContent=adminView?'Total harga dasar Admin':'Total nilai penjualan';$('ownerProfitCard').classList.toggle('hidden',adminView);$('ownerProfit').textContent=rp(rows.reduce((n,x)=>n+x.ownerProfit,0));$('unitHead').textContent=adminView?'Harga Admin':'Harga jual';$('totalHead').textContent=adminView?'Total hak Admin':'Total penjualan';$('cashCount').textContent=fmt(rows.filter(x=>x.type==='tunai').length);$('tempoCount').textContent=fmt(rows.filter(x=>x.type==='tempo').length);
+ $('rows').innerHTML=rows.length?rows.map(x=>`<tr><td>${dateText(x.date)}</td><td><b>${esc(x.name)}</b></td><td>${fmt(x.qty)} pcs</td><td>${rp(x[unitKey])}</td><td>${rp(x[totalKey])}</td><td><span class="pill ${x.type==='tempo'?'amber':'green'}">${x.type==='tempo'?'Tempo':'Tunai'}</span></td><td>${esc(owners.find(o=>o.id===x.ownerId)?.name||owners.find(o=>o.id===x.ownerId)?.storeName||'—')}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Tidak ada data penjualan sesuai filter.</td></tr>';
 }
 ['fromDate','toDate','paymentFilter','search'].forEach(id=>$(id).addEventListener('input',render));$('reset').onclick=()=>{$('fromDate').value='';$('toDate').value='';$('paymentFilter').value='all';$('search').value='';render()};
 onAuthStateChanged(auth,async u=>{if(!u){location.href='login.html';return}user=u;try{const p=await getDoc(doc(db,'users',u.uid));if(!p.exists())throw Error('Profil pengguna tidak ditemukan.');profile=p.data();role=profile.role;if(!['admin','owner'].includes(role)||profile.status==='disabled')throw Error('Akun tidak memiliki akses.');layout();document.body.classList.add('auth-ready');if(role==='admin'){const nav=document.querySelector('.nav'),wrap=document.createElement('div');wrap.style.cssText='margin:12px 0;padding:10px;background:#fff;border:1px solid #dce4ef;border-radius:10px';wrap.innerHTML='<label>Data Owner: <select id="ownerScope"><option value="__all__">Semua Owner</option></select></label>';nav.after(wrap);await loadOwners();$('ownerScope').onchange=()=>{selected=$('ownerScope').value;load().catch(showError)}}await load()}catch(e){alert('Gagal memuat produk terjual: '+e.message);console.error(e)}});
