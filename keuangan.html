@@ -32,10 +32,10 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 <div class="card"><div class="metric-label">Saldo tersedia</div><div class="metric green" id="free">Rp0</div></div>
 </div>
 <section class="panel" data-admin-only id="adminTempoPanel" style="margin:0 0 15px">
-  <h2>Saldo Tempo Admin</h2>
-  <div class="metric-label">Bagian harga dasar Admin yang belum dibayar konsumen</div>
+  <h2>Saldo Tempo Member</h2>
+  <div class="metric-label">Bagian harga dasar Admin yang belum dibayar member</div>
   <div class="metric" id="adminTempoBalance" style="color:var(--amber)">Rp0</div>
-  <p class="hint" id="adminTempoCaption">Hanya laporan. Tidak dapat ditarik. Saat konsumen membayar, bagian hak Admin otomatis dihitung sebagai saldo tersedia.</p>
+  <p class="hint" id="adminTempoCaption">Hanya laporan. Tidak dapat ditarik. Saat member membayar, bagian hak Admin otomatis dihitung sebagai saldo tersedia.</p>
 </section>
 <section class="split">
 <div class="panel" data-admin-only><h2>Ajukan penarikan saldo</h2><p class="notice" id="withdrawOwnerNotice">Penarikan hanya dapat diajukan untuk satu Owner yang dipilih.</p><form id="withdrawForm"><div class="field"><label>Nominal penarikan (Rp)</label><input id="amount" type="number" min="1" step="1" required></div><div class="field"><label>Nama bank</label><input id="bankName" maxlength="80" autocomplete="organization" placeholder="Contoh: BCA / BRI / Mandiri" required></div><div class="field"><label>Nomor rekening</label><input id="accountNumber" type="text" inputmode="numeric" maxlength="34" autocomplete="off" placeholder="Masukkan nomor rekening" required></div><div class="field"><label>Nama pemilik rekening</label><input id="accountName" maxlength="100" autocomplete="name" placeholder="Sesuai nama di rekening" required></div><div class="field"><label>Keterangan</label><input id="note" maxlength="160" placeholder="Keterangan penarikan"></div><button class="btn">Kirim permintaan persetujuan</button></form><p class="hint">Saldo baru berkurang setelah Owner menyetujui.</p></div>
