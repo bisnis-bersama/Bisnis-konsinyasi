@@ -88,7 +88,17 @@ function refreshCategories(){
 function render(){
  const q=norm($('search').value),cat=$('categoryFilter').value,saleType=$('saleTypeFilter').value,role=window.partsRole;
  const soldLogs=logs.filter(x=>x.type==='out');
- const rows=Object.values(items).filter(x=>{const name=norm(x.name);const productSales=soldLogs.filter(a=>norm(a.name)===name);const typeMatch=!saleType||productSales.some(a=>(String(a.paymentType||'tunai').toLowerCase()==='tempo'?'tempo':'tunai')===saleType);return (norm(x.name).includes(q)||norm(x.category||'Tanpa kategori').includes(q))&&(!cat||(x.category||'Tanpa kategori')===cat)&&typeMatch;}).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+ const rows=Object.values(items).filter(x=>{
+  const name=norm(x.name);
+  // Penjualan tempo dari piutang.html tercatat di activity sebagai type 'out',
+  // paymentType 'tempo', dan nama produk dapat berupa gabungan beberapa produk.
+  const productSales=soldLogs.filter(a=>{
+   const loggedNames=String(a.name||'').split(',').map(v=>norm(v.trim()));
+   return loggedNames.includes(name);
+  });
+  const typeMatch=!saleType||productSales.some(a=>(String(a.paymentType||'tunai').toLowerCase()==='tempo'?'tempo':'tunai')===saleType);
+  return (name.includes(q)||norm(x.category||'Tanpa kategori').includes(q))&&(!cat||(x.category||'Tanpa kategori')===cat)&&typeMatch;
+ }).sort((a,b)=>a.name.localeCompare(b.name,'id'));
  $('rows').innerHTML=rows.map(x=>{
   const remain=(x.totalIn||0)-(x.totalOut||0),category=x.category||'Tanpa kategori';
   let action='—';
