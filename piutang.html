@@ -2,6 +2,34 @@
 <style>body{visibility:hidden}body.auth-ready{visibility:visible}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Piutang & Penjualan Tempo — PARTS HUB</title>
 <style>
 :root{--navy:#101d35;--blue:#2563eb;--bg:#f4f7fb;--ink:#172033;--muted:#68758b;--line:#e4eaf2;--green:#16845b;--red:#c24141;--amber:#a16207}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}a{color:inherit;text-decoration:none}button,input{font:inherit}.shell{max-width:1180px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:16px 20px;border-radius:16px}.brand{font-size:21px;font-weight:800}.fixzy-brand{display:flex;align-items:center;gap:10px}.fixzy-brand img{width:46px;height:40px;object-fit:contain}.sub{font-size:12px;color:#b9c6dc}.userbox{display:flex;align-items:center;gap:10px;font-size:12px;color:#d5deed}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.nav a{background:#fff;border:1px solid var(--line);padding:9px 13px;border-radius:10px;font-size:13px;font-weight:650}.nav a.active{background:#eaf0ff;border-color:#b9cdfd;color:#214da0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:15px 0}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px}.metric-label,.muted,.hint{font-size:12px;color:var(--muted)}.metric{font-size:24px;font-weight:750;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}h1{font-size:24px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 12px}.field{margin:9px 0}.field label{display:block;font-size:12px;font-weight:700;color:#536078;margin-bottom:5px}.field input{width:100%;padding:10px 12px;border:1px solid #d9e1ec;border-radius:9px}.btn{border:0;background:var(--blue);color:#fff;font-weight:700;border-radius:9px;padding:9px 12px;cursor:pointer}.btn.secondary{background:#eaf0fb;color:#244579}.btn.green{background:#16845b;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}.table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}table{width:100%;min-width:760px;border-collapse:collapse}.wa-group-btn{display:inline-flex;align-items:center;justify-content:center;white-space:normal;text-align:center;line-height:1.35;max-width:132px;padding:9px 10px;overflow-wrap:anywhere}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{font-size:11px;text-transform:uppercase;color:var(--muted)}.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;background:#edf4ff;color:#2455a0}.pill.red{background:#fff0f0;color:#b42318}.pill.green{background:#eaf8f0;color:#137447}.pill.amber{background:#fff7e6;color:#9a6700}.row-actions{display:flex;gap:6px;flex-wrap:wrap}.paybox{min-width:180px}.paybox input{width:100%;padding:8px;border:1px solid #d9e1ec;border-radius:8px;margin-bottom:6px}.empty{text-align:center;color:var(--muted);padding:25px}.footer{text-align:center;color:var(--muted);font-size:11px;margin:22px 0}.hidden{display:none!important}.notice{margin:12px 0;padding:12px 14px;border:1px solid #cbdaf8;background:#edf4ff;border-radius:12px;color:#254579;font-size:13px}@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.shell{padding:12px}.top{align-items:flex-start;flex-direction:column}}@media(max-width:480px){.grid{gap:8px}.card,.panel{padding:12px}.metric{font-size:20px}}
+ 
+.customer-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:12px}
+.customer-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.045)}
+.customer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.customer-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.customer-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 40px;height:40px;border-radius:12px;background:#fff4cc;color:#755500;font-size:17px;font-weight:850}
+.customer-identity h3{margin:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.customer-phone{font-size:12px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.customer-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.customer-summary>div{min-width:0;padding:9px;border-radius:10px;background:#f5f7fa}
+.customer-summary span{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}
+.customer-summary b{display:block;font-size:13px;overflow-wrap:anywhere}
+.customer-summary .customer-balance{background:#fff8e5}
+.customer-bills-title{font-size:12px;font-weight:800;margin:12px 0 5px;color:#475569}
+.customer-bill{padding:11px 0;border-top:1px solid var(--line)}
+.customer-product{font-size:14px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.customer-qty{font-size:12px;color:var(--muted);margin-top:2px}
+.customer-bill-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+.customer-bill-values>div{min-width:0}
+.customer-bill-values span{display:block;font-size:10px;color:var(--muted)}
+.customer-bill-values b{font-size:12px;overflow-wrap:anywhere}
+.customer-due{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.customer-paybox{min-width:0;margin-top:10px!important;padding:10px;background:#f8fafc;border-radius:10px}
+.customer-paybox .row-actions .btn{flex:1}
+.customer-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.customer-actions .wa-group-btn{max-width:none}
+@media(max-width:850px){.customer-list{grid-template-columns:1fr}}
+@media(max-width:480px){.customer-card{padding:12px}.customer-summary b{font-size:12px}.customer-bill-values{gap:4px}.customer-bill-values b{font-size:11px}.customer-paybox .row-actions{display:grid;grid-template-columns:1fr 1fr}}
 </style><link rel="icon" type="image/png" href="assets-fixzy-mark.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101d35"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PARTS HUB"><link rel="apple-touch-icon" href="./icon-192.png"><style id="fixzy-cerdas-visual-theme">
 :root{--navy:#0b1426;--blue:#ffc107;--bg:#f2f5f9;--ink:#172033;--muted:#64748b;--line:#dbe3ed;--green:#16a34a;--red:#dc2626;--amber:#d97706;--navy2:#111d33}
 body{background:var(--bg);color:var(--ink);font-family:Inter,Arial,system-ui,sans-serif}
@@ -41,7 +69,7 @@ th{background:#111d33;color:#fff}td{border-bottom-color:#e8edf3}
 <button class="btn" id="saveTempoSale">Simpan penjualan tempo</button>
 </section>
 <section class="grid"><div class="card"><div class="metric-label">Total nilai piutang awal</div><div class="metric" id="totalReceivable">Rp0</div></div><div class="card"><div class="metric-label">Sisa piutang</div><div class="metric amber" id="outstanding">Rp0</div></div><div class="card"><div class="metric-label">Sudah diterima dari piutang</div><div class="metric green" id="collected">Rp0</div></div><div class="card"><div class="metric-label">Terlambat</div><div class="metric red" id="overdue">Rp0</div></div></section>
-<section class="panel"><h2>Daftar tagihan konsumen</h2><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0"><div class="field"><label for="filterFrom">Dari tanggal</label><input id="filterFrom" type="date"></div><div class="field"><label for="filterTo">Sampai tanggal</label><input id="filterTo" type="date"></div><div class="field"><label for="filterStatus">Status tagihan</label><select id="filterStatus" style="width:100%;padding:10px;border:1px solid #d9e1ec;border-radius:9px"><option value="all">Semua status</option><option value="unpaid">Belum lunas</option><option value="paid">Lunas</option></select></div></div><button class="btn secondary" id="clearFilters" type="button">Reset filter</button><div class="table-wrap"><table><thead><tr><th>Konsumen / Produk</th><th>Total</th><th>Dibayar</th><th>Sisa</th><th>Jatuh tempo</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Memuat…</td></tr></tbody></table></div><p class="hint">Data piutang dan pencatatan cicilan hanya tersedia bagi Owner pemilik transaksi.</p></section>
+<section class="panel"><h2>Daftar tagihan konsumen</h2><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0"><div class="field"><label for="filterFrom">Dari tanggal</label><input id="filterFrom" type="date"></div><div class="field"><label for="filterTo">Sampai tanggal</label><input id="filterTo" type="date"></div><div class="field"><label for="filterStatus">Status tagihan</label><select id="filterStatus" style="width:100%;padding:10px;border:1px solid #d9e1ec;border-radius:9px"><option value="all">Semua status</option><option value="unpaid">Belum lunas</option><option value="paid">Lunas</option></select></div></div><button class="btn secondary" id="clearFilters" type="button">Reset filter</button><div id="rows" class="customer-list"><div class="empty">Memuat…</div></div><p class="hint">Data piutang dan pencatatan cicilan hanya tersedia bagi Owner pemilik transaksi.</p></section>
 <section class="panel" style="margin-top:15px"><h2>Riwayat pembayaran cicilan</h2><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Konsumen</th><th>Nominal diterima</th><th>Owner</th></tr></thead><tbody id="paymentRows"><tr><td colspan="4" class="empty">Belum ada pembayaran cicilan.</td></tr></tbody></table></div></section>
 <div class="footer">PARTS HUB • FIXZY BUSINESS</div></main>
 <script type="module">
@@ -76,7 +104,50 @@ function groupedWaLink(g){
  const body='Halo Kak '+greeting+',\n\nBerikut rincian tagihan tempo dengan nomor WhatsApp ini:\n\n'+lines+'\n\nTotal sisa tagihan: '+rp(total)+'\n\nMohon konfirmasi dan melakukan pembayaran sesuai kesepakatan. Terima kasih, Kak.';
  return 'https://wa.me/'+g.phone+'?text='+encodeURIComponent(body)
 }
-function render(){const visible=filteredBills(),outstanding=visible.reduce((n,r)=>n+Number(r.balance||0),0),collected=visible.reduce((n,r)=>n+Number(r.paidAmount||0),0),total=visible.reduce((n,r)=>n+Number(r.totalAmount||0),0),late=visible.filter(r=>r.balance>0&&r.dueDate<today()).reduce((n,r)=>n+Number(r.balance||0),0);$('totalReceivable').textContent=rp(total);$('outstanding').textContent=rp(outstanding);$('collected').textContent=rp(collected);$('overdue').textContent=rp(late);const groups=groupedBills(visible);$('rows').innerHTML=groups.length?groups.map(g=>{const billLines=g.bills.map(r=>{const [label,cls]=statusOf(r),adminView=role==='admin',base=adminBaseOf(r),paid=Number(r.paidAmount)||0,total=Number(r.totalAmount)||0,paidAdmin=total>0?base*Math.min(1,Math.max(0,paid/total)):0,remainAdmin=Math.max(0,base-paidAdmin);return `<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(r.productName||'Barang')} · ${fmt(r.qty||0)} pcs</b><br><small>Tagihan ${rp(adminView?base:r.totalAmount)} · Dibayar ${rp(adminView?paidAdmin:r.paidAmount)} · Sisa ${rp(adminView?remainAdmin:r.balance)} · Jatuh tempo ${dateText(r.dueDate)}</small> <span class="pill ${cls}">${label}</span>${!adminView&&Number(r.balance)>0?`<div class="paybox" style="margin-top:6px"><input type="number" min="1" max="${r.balance}" step="1" placeholder="Nominal cicilan" data-pay-input="${r.id}"><div class="row-actions"><button class="btn" data-pay="${r.id}">Catat cicilan</button><button class="btn green" data-fullpay="${r.id}">Tandai lunas</button></div></div>`:''}</div>`}).join('');return `<tr><td><b>${esc(g.customers.join(' / ')||'Tanpa nama')}</b><br><small>WA: ${esc(g.bills[0].phone||'—')} · ${g.bills.length} tagihan</small>${billLines}</td><td>${rp(g.total)}</td><td>${rp(g.paid)}</td><td><b>${rp(g.balance)}</b></td><td>${[...new Set(g.bills.map(r=>dateText(r.dueDate)))].join('<br>')}</td><td>${g.balance<=0?'<span class="pill green">Lunas</span>':'<span class="pill amber">Belum lunas</span>'}</td><td>${g.balance>0&&g.phone&&!g.phone.startsWith('NO_PHONE_')?`<a class="btn green wa-group-btn" target="_blank" rel="noopener" href="${groupedWaLink(g)}">Kirim rekap WhatsApp</a>`:'—'}</td></tr>`}).join(''):'<tr><td colspan="7" class="empty">Tidak ada tagihan sesuai filter.</td></tr>';$('paymentRows').innerHTML=payments.length?payments.map(p=>`<tr><td>${p.at?.toDate?p.at.toDate().toLocaleString('id-ID'):'—'}</td><td>${esc(p.customerName||'—')}</td><td>${rp(p.amount)}</td><td>${esc(p.ownerName||'—')}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Belum ada pembayaran cicilan.</td></tr>'}
+function render(){
+ const visible=filteredBills(),
+ outstanding=visible.reduce((n,r)=>n+Number(r.balance||0),0),
+ collected=visible.reduce((n,r)=>n+Number(r.paidAmount||0),0),
+ total=visible.reduce((n,r)=>n+Number(r.totalAmount||0),0),
+ late=visible.filter(r=>r.balance>0&&r.dueDate<today()).reduce((n,r)=>n+Number(r.balance||0),0);
+ $('totalReceivable').textContent=rp(total);
+ $('outstanding').textContent=rp(outstanding);
+ $('collected').textContent=rp(collected);
+ $('overdue').textContent=rp(late);
+ const groups=groupedBills(visible);
+ $('rows').innerHTML=groups.length?groups.map(g=>{
+  const billLines=g.bills.map(r=>{
+   const [label,cls]=statusOf(r),adminView=role==='admin',
+    base=adminBaseOf(r),paid=Number(r.paidAmount)||0,
+    billTotal=Number(r.totalAmount)||0,
+    paidAdmin=billTotal>0?base*Math.min(1,Math.max(0,paid/billTotal)):0,
+    remainAdmin=Math.max(0,base-paidAdmin);
+   return `<article class="customer-bill">
+    <div class="customer-product">${esc(r.productName||'Barang')}</div>
+    <div class="customer-qty">${fmt(r.qty||0)} pcs</div>
+    <div class="customer-bill-values">
+     <div><span>Tagihan</span><b>${rp(adminView?base:r.totalAmount)}</b></div>
+     <div><span>Dibayar</span><b>${rp(adminView?paidAdmin:r.paidAmount)}</b></div>
+     <div><span>Sisa</span><b>${rp(adminView?remainAdmin:r.balance)}</b></div>
+    </div>
+    <div class="customer-due"><span>Jatuh tempo: <b>${dateText(r.dueDate)}</b></span><span class="pill ${cls}">${label}</span></div>
+    ${!adminView&&Number(r.balance)>0?`<div class="paybox customer-paybox"><input type="number" min="1" max="${r.balance}" step="1" placeholder="Nominal cicilan" data-pay-input="${r.id}"><div class="row-actions"><button class="btn" data-pay="${r.id}">Catat cicilan</button><button class="btn green" data-fullpay="${r.id}">Tandai lunas</button></div></div>`:''}
+   </article>`;
+  }).join('');
+  return `<section class="customer-card">
+   <div class="customer-head"><div class="customer-identity"><div class="customer-avatar">${esc((g.customers.join(' ').trim().charAt(0)||'?').toUpperCase())}</div><div><h3>${esc(g.customers.join(' / ')||'Tanpa nama')}</h3><div class="customer-phone">WA: ${esc(g.bills[0].phone||'—')} · ${g.bills.length} tagihan</div></div></div><span class="pill ${g.balance<=0?'green':'amber'}">${g.balance<=0?'Lunas':'Belum lunas'}</span></div>
+   <div class="customer-summary">
+    <div><span>Total tagihan</span><b>${rp(g.total)}</b></div>
+    <div><span>Sudah dibayar</span><b>${rp(g.paid)}</b></div>
+    <div class="customer-balance"><span>Sisa tagihan</span><b>${rp(g.balance)}</b></div>
+   </div>
+   <div class="customer-bills-title">Rincian produk & tagihan</div>
+   ${billLines}
+   ${g.balance>0&&g.phone&&!g.phone.startsWith('NO_PHONE_')?`<div class="customer-actions"><a class="btn green wa-group-btn" target="_blank" rel="noopener" href="${groupedWaLink(g)}">Kirim rekap WhatsApp</a></div>`:''}
+  </section>`;
+ }).join(''):'<div class="empty customer-empty">Tidak ada tagihan sesuai filter.</div>';
+ $('paymentRows').innerHTML=payments.length?payments.map(p=>`<tr><td>${p.at?.toDate?p.at.toDate().toLocaleString('id-ID'):'—'}</td><td>${esc(p.customerName||'—')}</td><td>${rp(p.amount)}</td><td>${esc(p.ownerName||'—')}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Belum ada pembayaran cicilan.</td></tr>';
+}
 function productStock(p){return Math.max(0,(Number(p.totalIn)||0)-(Number(p.totalOut)||0));}
 function renderProducts(){
  const q=$('productSearch').value.trim().toLocaleLowerCase('id-ID');
