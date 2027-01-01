@@ -10,11 +10,54 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.shell{max
 .card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:15px 0}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:25px;font-weight:750;margin-top:5px}.layout{display:grid;grid-template-columns:1fr 2fr;gap:15px}
 h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hint{font-size:12px;color:var(--muted)}.field{margin:11px 0}.field label{display:block;font-size:12px;font-weight:650;color:#536078;margin-bottom:6px}.field input,.field select,.toolbar input{width:100%;padding:11px 12px;border:1px solid #d9e1ec;border-radius:9px;background:#fff}
 .btn{border:0;background:var(--blue);color:white;font-weight:700;border-radius:9px;padding:10px 13px;cursor:pointer}.btn:disabled{opacity:.5}.btn.secondary{background:#eaf0fb;color:#244579}.btn.danger{background:#fff0f0;color:var(--red)}.btn.small{padding:6px 9px;font-size:12px}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase}.num{text-align:right}.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;background:#edf4ff;color:#2455a0}.green{color:var(--green);font-weight:700}.red{color:var(--red);font-weight:700}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.toolbar input{max-width:280px}.notice{margin:14px 0;padding:12px 15px;border:1px solid #cbdaf8;background:#edf4ff;border-radius:12px;color:#254579;font-size:13px}.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}.actions{display:flex;gap:6px}.split{display:grid;grid-template-columns:1fr 1fr;gap:15px}.list-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.footer{text-align:center;color:var(--muted);font-size:11px;margin:20px 0}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase}.num{text-align:right}.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;background:#edf4ff;color:#2455a0}.green{color:var(--green);font-weight:700}.red{color:var(--red);font-weight:700}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.toolbar input{max-width:280px}.notice{margin:14px 0;padding:12px 15px;border:1px solid #cbdaf8;background:#edf4ff;border-radius:12px;color:#254579;font-size:13px}.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}.actions{display:flex;gap:6px}.split{display:grid;grid-template-columns:1fr 1fr;gap:15px}.list-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sale-detail{min-width:0}
+.sale-detail summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:800;list-style:none}
+.sale-detail summary::-webkit-details-marker{display:none}
+.sale-detail summary:after{content:"▾";color:var(--muted);font-size:18px;margin-left:4px}
+.sale-detail[open] summary:after{content:"▴"}
+.sale-detail-list{margin-top:12px;max-height:360px;overflow:auto}
+.sale-entry{padding:10px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.sale-entry-name{font-weight:700;overflow-wrap:anywhere}
+.sale-entry-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.sale-entry-value{font-weight:750;white-space:nowrap}
+.sale-entry{display:block;padding:13px 0}
+.sale-entry-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.sale-product-list{display:flex;flex-direction:column;gap:7px}
+.sale-product-card{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+.sale-product-card .sale-product-index{display:flex;align-items:center;justify-content:center;flex:0 0 22px;height:22px;border-radius:6px;background:#e9eef5;color:#334155;font-size:12px;font-weight:800}
+.sale-product-card .sale-product-title{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700;line-height:1.45}
+.sale-product-card .sale-product-qty{flex:0 0 auto;white-space:nowrap;padding:3px 7px;border-radius:7px;background:#fff4cc;color:#755500;font-size:11px;font-weight:800}
+
+.sale-product-line{display:flex;align-items:flex-start;gap:7px;min-width:0;padding:2px 0}
+.sale-product-index{flex:0 0 auto;color:var(--muted);font-size:13px;font-weight:700}
+.sale-product-title{min-width:0;overflow-wrap:anywhere;font-weight:700;line-height:1.45}
+.sale-product-qty{flex:0 0 auto;color:var(--muted);font-size:13px;font-weight:700;margin-left:3px}
+
+.footer{text-align:center;color:var(--muted);font-size:11px;margin:20px 0}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout,.split{grid-template-columns:1fr}.shell{padding:12px}.top{align-items:flex-start;flex-direction:column}.toolbar{align-items:flex-start;flex-direction:column}.toolbar input{max-width:none}}
 @media(max-width:420px){.grid{gap:8px}.card{padding:12px}.metric{font-size:20px}}
 
-</style><style>.fixzy-brand{display:flex;align-items:center;gap:10px;min-width:0}.fixzy-brand img{width:48px;height:42px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(255,196,0,.22))}.fixzy-brand .brand-copy{min-width:0}.fixzy-brand .brand-copy strong{display:block}.fixzy-brand .brand-copy small{display:block}@media(max-width:600px){.fixzy-brand img{width:40px;height:36px}.fixzy-brand{gap:8px}}</style><link rel="icon" type="image/png" href="assets-fixzy-mark.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101d35"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PARTS HUB"><link rel="apple-touch-icon" href="./icon-192.png"></head><body><main class="shell">
+</style><style>.fixzy-brand{display:flex;align-items:center;gap:10px;min-width:0}.fixzy-brand img{width:48px;height:42px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(255,196,0,.22))}.fixzy-brand .brand-copy{min-width:0}.fixzy-brand .brand-copy strong{display:block}.fixzy-brand .brand-copy small{display:block}@media(max-width:600px){.fixzy-brand img{width:40px;height:36px}.fixzy-brand{gap:8px}}</style><link rel="icon" type="image/png" href="assets-fixzy-mark.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101d35"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PARTS HUB"><link rel="apple-touch-icon" href="./icon-192.png"><style id="fixzy-cerdas-visual-theme">
+:root{--navy:#0b1426;--blue:#ffc107;--bg:#f2f5f9;--ink:#172033;--muted:#64748b;--line:#dbe3ed;--green:#16a34a;--red:#dc2626;--amber:#d97706;--navy2:#111d33}
+body{background:var(--bg);color:var(--ink);font-family:Inter,Arial,system-ui,sans-serif}
+.top{background:linear-gradient(115deg,#0b1426,#111d33);border:1px solid #26364e;border-bottom:3px solid #ffc107;border-radius:16px;box-shadow:0 7px 22px rgba(11,20,38,.16)}
+.fixzy-brand{color:#fff;letter-spacing:.2px}.fixzy-brand img{filter:drop-shadow(0 0 6px rgba(255,193,7,.25))}
+.sub{color:#cbd5e1}.userbox{color:#e2e8f0}
+.nav{gap:8px}.nav a{background:#fff;border:1px solid var(--line);border-radius:11px;color:#263449;box-shadow:0 2px 7px rgba(15,23,42,.04);transition:background .15s,border-color .15s,transform .15s}
+.nav a:hover{background:#fff8df;border-color:#f5cc4b;transform:translateY(-1px)}.nav a.active{background:#ffc107;border-color:#eab308;color:#171717;font-weight:800}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px rgba(15,23,42,.055)}
+.btn{background:#ffc107;color:#171717;border:1px solid #eab308;border-radius:10px;font-weight:800;box-shadow:0 2px 5px rgba(15,23,42,.08)}
+.btn:hover{background:#f5b800}.btn.secondary{background:#e9eef5;border-color:#d6dee9;color:#263449}.btn.danger{background:#fff0f0;border-color:#fecaca;color:#b91c1c}
+button:not(.btn){border-radius:10px}
+input,select,textarea{border-color:#d5deea;border-radius:10px}input:focus,select:focus,textarea:focus{outline:2px solid rgba(255,193,7,.28);border-color:#d6a600}
+.notice{background:#fff8df;border-color:#f3d36b;color:#674b00;border-radius:13px}
+th{background:#111d33;color:#fff}td{border-bottom-color:#e8edf3}
+.metric{color:#111d33}.metric-label{color:#64748b}
+.pill{background:#fff4cc;color:#755500}
+.table-wrap{border-radius:13px;max-width:100%}
+@media(max-width:850px){.top{border-radius:14px}.shell{padding:11px}.card,.panel{border-radius:14px}}
+</style></head><body><main class="shell">
 <header class="top"><div><div class="brand fixzy-brand"><img src="assets-fixzy-mark.png" alt="FIXZY"><span>PARTS HUB</span></div><div class="sub">SISTEM KONTROL KONSINYASI SPAREPART HP</div></div><div class="userbox"><span id="userBadge">Memuat akun…</span><button class="btn secondary small" id="logoutBtn">Keluar</button></div></header>
 <nav class="nav">
 <a href="index.html" data-active="index.html">Beranda</a>
@@ -40,6 +83,17 @@ h1{font-size:23px;margin:18px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted,.hi
 <div class="metric" id="tempoAdmin" style="color:var(--amber)">Rp0</div>
 <div class="muted">Saldo tempo mengurangi saldo tersedia sampai bagian harga dasar Admin dibayar member.</div>
 </section>
+<section class="split" style="margin:0 0 15px">
+ <details class="panel sale-detail" id="cashSalesDropdown">
+  <summary><span>Produk terjual tunai</span><span class="pill" id="cashSalesCount">0 transaksi</span></summary>
+  <div class="sale-detail-list" id="cashSalesList"><div class="empty">Belum ada penjualan tunai.</div></div>
+ </details>
+ <details class="panel sale-detail" id="tempoSalesDropdown">
+  <summary><span>Produk terjual tempo</span><span class="pill" id="tempoSalesCount">0 transaksi</span></summary>
+  <div class="sale-detail-list" id="tempoSalesList"><div class="empty">Belum ada penjualan tempo.</div></div>
+ </details>
+</section>
+
 <section class="panel" data-owner-only id="ownerTempoProfitPanel" style="margin:0 0 15px">
 <h2>Laba Penjualan Tempo Owner</h2>
 <div class="grid" style="margin:0">
@@ -111,7 +165,30 @@ function layout(){const badge=$('userBadge');if(badge)badge.textContent=(current
 function guard(){onAuthStateChanged(auth,async user=>{if(!user){location.href='login.html';return}currentUser=user;try{const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists())throw new Error('Profil peran belum dibuat di users/'+user.uid);currentProfile=snap.data();currentRole=currentProfile.role;if(!['admin','owner'].includes(currentRole))throw new Error('Role akun tidak valid.');if(currentProfile.status==='disabled')throw new Error('Akun dinonaktifkan.');layout();document.body.classList.add('auth-ready');if(currentRole==='admin'){await setupOwnerScope();if(!selectedOwnerId){window.dispatchEvent(new Event('partsdata'));window.dispatchEvent(new Event('partsauth'));return}}startData();window.dispatchEvent(new Event('partsauth'))}catch(err){alert(err.message);await signOut(auth);location.href='login.html'}})}
 
 guard();
-function render(){const t=totals();const scopeCaption=document.getElementById('ownerScopeCaption');if(scopeCaption&&currentRole==='admin'){const selected=ownerOptions.find(o=>o.id===selectedOwnerId);scopeCaption.textContent=selectedOwnerId==='__all__'?'Menampilkan total gabungan semua Owner.':`Menampilkan rincian Owner: ${selected?.name||selected?.storeName||selected?.email||'Owner terpilih'}.`}[['a',t.inn],['b',t.out],['c',t.stock],['d',t.types]].forEach(([id,v])=>document.getElementById(id).textContent=fmt(v));document.getElementById('e').textContent=rupiah(t.remainingValue);document.getElementById('f').textContent=rupiah(t.sold);document.getElementById('g').textContent=rupiah(t.withdrawn);document.getElementById('h').textContent=rupiah(t.available);document.getElementById('h').classList.toggle('red',t.available<0);document.getElementById('h').classList.toggle('green',t.available>=0);const incomeLabel=document.getElementById('incomeLabel');if(incomeLabel)incomeLabel.textContent=(currentRole==='admin'?'Penjualan tunai + tempo lunas':'Penghasilan diterima');const incomeHint=document.getElementById('incomeHint');if(incomeHint)incomeHint.textContent=currentRole==='admin'?'Penjualan tunai ditambah harga dasar transaksi tempo yang sudah lunas.':'Akumulasi uang penjualan yang sudah diterima';const availableHint=document.getElementById('availableHint');if(availableHint)availableHint.textContent=currentRole==='admin'?'Penjualan tunai + harga dasar tempo yang sudah lunas − penarikan':'Penghasilan diterima − penarikan disetujui dan menunggu';const tempoPanel=document.getElementById('adminTempoPanel');if(tempoPanel)tempoPanel.classList.toggle('hidden',currentRole!=='admin');const tempoValue=document.getElementById('tempoAdmin');if(tempoValue)tempoValue.textContent=rupiah(t.tempoOutstanding);
+function saleDetailMarkup(x){
+ const rawName=String(x.name||x.productName||'Produk').trim()||'Produk';
+ const qty=Number(x.qty??x.quantity??x.totalQty??0);
+ const value=Number(x.value??x.amount??x.totalAmount??0);
+ const at=when(x.at||x.createdAt||x.timestamp);
+ // Jika detail items tersedia, tampilkan setiap item beserta kuantitasnya.
+ // Jika hanya ada field name gabungan, pisahkan berdasarkan koma tanpa mengubah jumlah transaksi.
+ const products=Array.isArray(x.items)&&x.items.length
+  ?x.items.map(it=>({name:String(it.name||it.productName||'Produk').trim(),qty:Number(it.qty??it.quantity)||0}))
+  :rawName.split(',').map(v=>v.trim()).filter(Boolean).map(name=>({name,qty:0}));
+ const itemRows=products.map((it,index)=>`<div class="sale-product-card"><span class="sale-product-index">${index+1}</span><div class="sale-product-title">${esc(it.name)}</div>${it.qty>0?`<span class="sale-product-qty">Qty ${fmt(it.qty)}</span>`:''}</div>`).join('');
+ const qtyNote=(!Array.isArray(x.items)||!x.items.length)&&qty>0?`<div class="sale-entry-meta">Total jumlah: ${fmt(qty)} pcs</div>`:'';
+ return `<div class="sale-entry"><div class="sale-entry-head"><div class="sale-entry-meta">${esc(at)}</div><div class="sale-entry-value">Total ${rupiah(value)}</div></div><div class="sale-product-list">${itemRows||'<div class="sale-product-card">Produk</div>'}</div>${qtyNote}</div>`;
+}
+function renderSaleDetails(){
+ const sales=logs.filter(x=>x.type==='out');
+ const cash=sales.filter(x=>x.paymentType!=='tempo');
+ const tempo=sales.filter(x=>x.paymentType==='tempo');
+ $('cashSalesCount').textContent=fmt(cash.length)+' transaksi';
+ $('tempoSalesCount').textContent=fmt(tempo.length)+' transaksi';
+ $('cashSalesList').innerHTML=cash.length?cash.map(saleDetailMarkup).join(''):'<div class="empty">Belum ada penjualan tunai.</div>';
+ $('tempoSalesList').innerHTML=tempo.length?tempo.map(saleDetailMarkup).join(''):'<div class="empty">Belum ada penjualan tempo.</div>';
+}
+function render(){renderSaleDetails();const t=totals();const scopeCaption=document.getElementById('ownerScopeCaption');if(scopeCaption&&currentRole==='admin'){const selected=ownerOptions.find(o=>o.id===selectedOwnerId);scopeCaption.textContent=selectedOwnerId==='__all__'?'Menampilkan total gabungan semua Owner.':`Menampilkan rincian Owner: ${selected?.name||selected?.storeName||selected?.email||'Owner terpilih'}.`}[['a',t.inn],['b',t.out],['c',t.stock],['d',t.types]].forEach(([id,v])=>document.getElementById(id).textContent=fmt(v));document.getElementById('e').textContent=rupiah(t.remainingValue);document.getElementById('f').textContent=rupiah(t.sold);document.getElementById('g').textContent=rupiah(t.withdrawn);document.getElementById('h').textContent=rupiah(t.available);document.getElementById('h').classList.toggle('red',t.available<0);document.getElementById('h').classList.toggle('green',t.available>=0);const incomeLabel=document.getElementById('incomeLabel');if(incomeLabel)incomeLabel.textContent=(currentRole==='admin'?'Penjualan tunai + tempo lunas':'Penghasilan diterima');const incomeHint=document.getElementById('incomeHint');if(incomeHint)incomeHint.textContent=currentRole==='admin'?'Penjualan tunai ditambah harga dasar transaksi tempo yang sudah lunas.':'Akumulasi uang penjualan yang sudah diterima';const availableHint=document.getElementById('availableHint');if(availableHint)availableHint.textContent=currentRole==='admin'?'Penjualan tunai + harga dasar tempo yang sudah lunas − penarikan':'Penghasilan diterima − penarikan disetujui dan menunggu';const tempoPanel=document.getElementById('adminTempoPanel');if(tempoPanel)tempoPanel.classList.toggle('hidden',currentRole!=='admin');const tempoValue=document.getElementById('tempoAdmin');if(tempoValue)tempoValue.textContent=rupiah(t.tempoOutstanding);
 const ownerProfitPanel=document.getElementById('ownerTempoProfitPanel');if(ownerProfitPanel)ownerProfitPanel.classList.toggle('hidden',currentRole!=='owner');const ownerProfitPaid=document.getElementById('ownerTempoProfitPaid');if(ownerProfitPaid)ownerProfitPaid.textContent=rupiah(t.ownerTempoProfitPaid);const ownerProfitPending=document.getElementById('ownerTempoProfitPending');if(ownerProfitPending)ownerProfitPending.textContent=rupiah(t.ownerTempoProfitPending);}
 window.addEventListener('partsdata',render);window.addEventListener('partsauth',render);
 

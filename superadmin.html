@@ -81,7 +81,26 @@ tr:last-child td{border-bottom:0}
 .token-summary-table tfoot th{background:#edf3fc;color:#173d78}
 
 </style>
-</head>
+<style id="fixzy-cerdas-visual-theme">
+:root{--navy:#0b1426;--blue:#ffc107;--bg:#f2f5f9;--ink:#172033;--muted:#64748b;--line:#dbe3ed;--green:#16a34a;--red:#dc2626;--amber:#d97706;--navy2:#111d33}
+body{background:var(--bg);color:var(--ink);font-family:Inter,Arial,system-ui,sans-serif}
+.top{background:linear-gradient(115deg,#0b1426,#111d33);border:1px solid #26364e;border-bottom:3px solid #ffc107;border-radius:16px;box-shadow:0 7px 22px rgba(11,20,38,.16)}
+.fixzy-brand{color:#fff;letter-spacing:.2px}.fixzy-brand img{filter:drop-shadow(0 0 6px rgba(255,193,7,.25))}
+.sub{color:#cbd5e1}.userbox{color:#e2e8f0}
+.nav{gap:8px}.nav a{background:#fff;border:1px solid var(--line);border-radius:11px;color:#263449;box-shadow:0 2px 7px rgba(15,23,42,.04);transition:background .15s,border-color .15s,transform .15s}
+.nav a:hover{background:#fff8df;border-color:#f5cc4b;transform:translateY(-1px)}.nav a.active{background:#ffc107;border-color:#eab308;color:#171717;font-weight:800}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px rgba(15,23,42,.055)}
+.btn{background:#ffc107;color:#171717;border:1px solid #eab308;border-radius:10px;font-weight:800;box-shadow:0 2px 5px rgba(15,23,42,.08)}
+.btn:hover{background:#f5b800}.btn.secondary{background:#e9eef5;border-color:#d6dee9;color:#263449}.btn.danger{background:#fff0f0;border-color:#fecaca;color:#b91c1c}
+button:not(.btn){border-radius:10px}
+input,select,textarea{border-color:#d5deea;border-radius:10px}input:focus,select:focus,textarea:focus{outline:2px solid rgba(255,193,7,.28);border-color:#d6a600}
+.notice{background:#fff8df;border-color:#f3d36b;color:#674b00;border-radius:13px}
+th{background:#111d33;color:#fff}td{border-bottom-color:#e8edf3}
+.metric{color:#111d33}.metric-label{color:#64748b}
+.pill{background:#fff4cc;color:#755500}
+.table-wrap{border-radius:13px;max-width:100%}
+@media(max-width:850px){.top{border-radius:14px}.shell{padding:11px}.card,.panel{border-radius:14px}}
+</style></head>
 <body>
 <main class="wrap">
   <h1 class="fixzy-brand"><img src="assets-fixzy-mark.png" alt="FIXZY"><span>PARTS HUB · Super Admin</span></h1>
